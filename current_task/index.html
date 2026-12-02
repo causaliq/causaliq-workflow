@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#correct-and-improve-log-messages" class="md-skip">
+        <a href="#add-describe-cache-cli-command" class="md-skip">
           Skip to content
         </a>
       
@@ -1746,146 +1746,59 @@
 
 
 
-<h1 id="correct-and-improve-log-messages">Correct and improve log messages</h1>
-<p>Please develop a plan to correct and improve the log messages as follows:</p>
-<ol>
-<li>correct the skipped/executed counts in the final summary completed message in this example:</li>
-</ol>
-<pre><code class="language-text">(py311) PS C:\dev\causaliq\causaliq-research&gt; cqflow run papers/variable-ordering/workflows/var-ordering.yml --log-level all --mode run
-2026-10-29 21:11:13 [causaliq-workflow] LOADING workflow from: papers\variable-ordering\workflows\var-ordering.yml
-2026-10-29 21:11:13 [causaliq-workflow] VALIDATING workflow syntax and parameters...
-2026-10-29 21:11:15 [causaliq-workflow] VALIDATED workflow successfully
-2026-10-29 21:11:15 [causaliq-workflow] EXECUTING workflow in run mode...
-2026-10-29 21:11:15 [./legacy.yml] CALLING      Migrate legacy results into CausalIQ legacy.db cache
-2026-10-29 21:11:15 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_STD [series=BNLEARN/HC_STD, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_OPT [series=BNLEARN/HC_OPT, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_BAD [series=BNLEARN/HC_BAD, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [./bnsl.yml] CALLING      Perform BNSL using CausalIQ algorithms putting results in learn.db
-2026-10-29 21:11:15 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with standard ordering
-2026-10-29 21:11:15 [learn_graph] SKIPPED      Learn graph using bnlearn for BNLEARN/HC_STD [series=BNLEARN/HC_STD, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with optimal ordering
-2026-10-29 21:11:15 [learn_graph] SKIPPED      Learn graph using bnlearn for BNLEARN/HC_OPT [series=BNLEARN/HC_OPT, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with worst ordering
-2026-10-29 21:11:15 [learn_graph] SKIPPED      Learn graph using bnlearn for BNLEARN/HC_BAD [series=BNLEARN/HC_BAD, network=asia, sample_size=1000]
-2026-10-29 21:11:15 [causaliq-workflow] COMPLETED 6 steps: 3 executed, 3 skipped (3 new entries)
+<h1 id="add-describe-cache-cli-command">Add describe-cache CLI command</h1>
+<p>Add a new <code>describe-cache</code> CLI command which provides some basic
+information about the specified cache. This should prove useful especially
+when caches are partitioned into different kinds of intermediate results.</p>
+<p>The command syntax is:</p>
+<pre><code class="language-bash">cqflow describe-cache -i &lt;cache-path&gt;
 </code></pre>
-<ol>
-<li>improve the error messages in the final ERRORS: summary message so that they include the matrix parameter values. If it is not already implemented, place a limit on the number of errors reported - perhaps 10, with a message such as "... and xxx more errors" detailing how many more errors there are.</li>
-</ol>
-<pre><code class="language-text">(py311) PS C:\dev\causaliq\causaliq-research&gt; cqflow run papers/variable-ordering/workflows/var-ordering.yml --log-level all --mode run
-2026-10-29 21:26:03 [causaliq-workflow] LOADING workflow from: papers\variable-ordering\workflows\var-ordering.yml
-2026-10-29 21:26:03 [causaliq-workflow] VALIDATING workflow syntax and parameters...
-2026-10-29 21:26:05 [causaliq-workflow] VALIDATED workflow successfully
-2026-10-29 21:26:05 [causaliq-workflow] EXECUTING workflow in run mode...
-2026-10-29 21:26:05 [./legacy.yml] CALLING      Migrate legacy results into CausalIQ legacy.db cache
-2026-10-29 21:26:05 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_STD [series=BNLEARN/HC_STD, network=asia, sample_size=10]
-2026-10-29 21:26:05 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_OPT [series=BNLEARN/HC_OPT, network=asia, sample_size=10]
-2026-10-29 21:26:05 [migrate_trace] SKIPPED      Migrate legacy graphs for series BNLEARN/HC_BAD [series=BNLEARN/HC_BAD, network=asia, sample_size=10]
-2026-10-29 21:26:05 [./bnsl.yml] CALLING      Perform BNSL using CausalIQ algorithms putting results in learn.db
-2026-10-29 21:26:05 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with standard ordering
-2026-10-29 21:26:06 [learn_graph] FAILED       Learn graph using bnlearn for BNLEARN/HC_STD [series=BNLEARN/HC_STD, network=asia, sample_size=10]
-2026-10-29 21:26:06 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with optimal ordering
-2026-10-29 21:26:06 [learn_graph] FAILED       Learn graph using bnlearn for BNLEARN/HC_OPT [series=BNLEARN/HC_OPT, network=asia, sample_size=10]
-2026-10-29 21:26:06 [./bnsl_subflow.yml] CALLING      Run bnlearn hc with worst ordering
-2026-10-29 21:26:07 [learn_graph] FAILED       Learn graph using bnlearn for BNLEARN/HC_BAD [series=BNLEARN/HC_BAD, network=asia, sample_size=10]
-2026-10-29 21:26:07 [causaliq-workflow] COMPLETED 6 steps: 3 skipped, 3 failed
-2026-10-29 21:26:07 [causaliq-workflow] ERRORS:
-  Run bnlearn hc with standard ordering: Learn graph using bnlearn for BNLEARN/HC_STD: failed
-  Run bnlearn hc with optimal ordering: Learn graph using bnlearn for BNLEARN/HC_OPT: failed
-  Run bnlearn hc with worst ordering: Learn graph using bnlearn for BNLEARN/HC_BAD: failed
-</code></pre>
-<ol>
+<p>Initially this writes output to the terminal (although later it might be
+useful to draw plots or write to caches as part of a workflow). The output
+contains:</p>
+<ul>
+<li>full path name of the file and its size on disk in K/M/GByte</li>
+<li>object type of the cache (PDG, DAG, metrics etc)</li>
+<li>number of entries in cache total possible/total with an entry/total with
+  an object</li>
 <li>
-<p>Each call to a sub-workflow should have a <code>CALLING</code> message as now, but additionally a <code>COMPLETED</code> message just before it returns control to the calling workflow. This should detail the cummulative numbers of steps skipped, failed and executed  etc. which this workflow and any sub-workflows it calls have performed.</p>
+<p>then, for each variable in the key schema:</p>
 </li>
 <li>
-<p>Replace the values of the <code>--log-level</code> (<code>all</code>, <code>summary</code>, <code>none</code>) with an integer value that
-represents the maximum depth at which messages are reported (maybe rename the parameter as <code>log-depth</code>?), as follows</p>
-</li>
-<li>0: no message output - equivalent to <code>none</code> now</li>
-<li>1: summary messages from the top-level workflow are reported only - equivalent to <code>summary</code> now for a standalone workflow. This would be the default value.</li>
-<li>2: include log messages from the top-level steps - both actions it performs, and calls to sub-workflows but <strong>not</strong> any messages from within sub-workflows - equivalent to <code>all</code> for a standalone workflow, but omits messages from any sub-workflows</li>
-<li>3: all messages from top-level and next level down sub-workflows but not from any deeper sub-workflows</li>
-<li>
-<p>3+: the pattern continues, including messages at greater depths</p>
+<p>name and type of the variable</p>
 </li>
 <li>
-<p>Delineate the transitions into and out of sub-workflows more clearly visually - perhaps by indenting messages according to call depth</p>
+<p>list of possible values for the variable, and for each value a count
+    of total possible/total with an entry/total with an object</p>
 </li>
-</ol>
+<li>
+<p>an example entry, ideally with an object</p>
+</li>
+</ul>
 <h2 id="further-work-which-is-out-of-scope-for-this-task">Further work which is out of scope for this task</h2>
 <p>These are deliberately outside this task:</p>
 <ol>
 <li>
-<p><strong>Values audit</strong></p>
+<p><strong>Declared matrix values</strong></p>
 </li>
 <li>
-<p>For discovery, knowledge and analysis actions, move input-like fields out of <code>result</code> into <code>parameters</code>.</p>
-</li>
-<li>Check completeness and usefulness of each action’s metadata.</li>
-<li>Update action contract tests and API metadata documentation.</li>
-<li>
-<p>This is the step that turns <code>inputs: {}</code> into the real effective-parameter record.</p>
+<p>Accept a declared matrix so "possible" counts include values that
+     were never attempted, not only those observed in the cache.</p>
 </li>
 <li>
-<p><strong>Metadata catalogue and generated documentation</strong></p>
+<p><strong>Object presence without decompression</strong></p>
 </li>
 <li>
-<p>Add a central catalogue of each action’s inputs, results and provenance expectations.</p>
-</li>
-<li>Generate API documentation and CLI discovery from it.</li>
-<li>
-<p>Add contract tests that every registered action is catalogued.</p>
+<p>Add a <code>WorkflowCache</code> API that reports which entries hold an object
+     without decompressing their payloads, so very large graph caches can
+     be described quickly.</p>
 </li>
 <li>
-<p><strong><code>history</code> step parameter</strong></p>
+<p><strong>Description as a workflow output</strong></p>
 </li>
 <li>
-<p>Support <code>standard</code>, a list of field paths, or <code>all</code>.</p>
+<p>Write the description to a cache, or plot it, as part of a workflow.</p>
 </li>
-<li>Populate <code>history</code> for one-to-one aggregate steps.</li>
-<li>
-<p>Add workflow/cache tests and user-guide documentation.</p>
-</li>
-<li>
-<p><strong>Reporting capabilities</strong></p>
-</li>
-<li>
-<p>Add <code>filter</code> support to the analysis <code>plot</code> action.</p>
-</li>
-<li>Add categorical group-by support to <code>summarise</code>.</li>
-<li>
-<p>Reuse the shared reporting view and update analysis/workflow docs and tests.</p>
-</li>
-<li>
-<p><strong><code>merge_graphs</code> many-to-one metadata</strong></p>
-</li>
-<li>
-<p>Define action-specific reductions for n:1 merges.</p>
-</li>
-<li>Generic history copying is not sufficient for many-to-one actions.</li>
-<li>
-<p>Add tests and document the reduction rules.</p>
-</li>
-<li>
-<p><strong>Hat 2 clean-up</strong></p>
-</li>
-<li>
-<p>Remove the deprecated <code>WorkflowCache.update_entry()</code>.</p>
-</li>
-<li>Remove remaining UPDATE-pattern remnants and dead write paths.</li>
-<li>Consolidate duplicate metadata flatteners.</li>
-<li>
-<p>No behavioural change.</p>
-</li>
-<li>
-<p><strong>Smaller metadata backlog</strong></p>
-</li>
-<li>
-<p>Expand <code>{{series}}</code>-style placeholders in workflow step names.</p>
-</li>
-<li>Improve exported <code>evaluate_graph</code> metrics JSON readability with line feeds.</li>
-<li>Clarify metrics for failed/empty input graphs so they are not presented as evaluation failures.</li>
 </ol>
 
 
@@ -1984,10 +1897,10 @@ represents the maximum depth at which messages are reported (maybe rename the pa
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -760,6 +760,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#immediate-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#status-messages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -803,6 +814,17 @@
     <span class="md-ellipsis">
       
         Import Cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe Cache
       
     </span>
   </a>
@@ -1941,6 +1963,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#immediate-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#status-messages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1984,6 +2017,17 @@
     <span class="md-ellipsis">
       
         Import Cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe Cache
       
     </span>
   </a>
@@ -2080,6 +2124,10 @@ for executing workflows and managing caches.</p>
 <td><code>cqflow import-cache</code></td>
 <td>Import cache from export</td>
 </tr>
+<tr>
+<td><code>cqflow describe-cache</code></td>
+<td>Describe a cache's entries, objects and coverage</td>
+</tr>
 </tbody>
 </table>
 <h2 id="running-workflows">Running Workflows</h2>
@@ -2158,11 +2206,11 @@ messages. Each level above the default adds one layer:</p>
 </tr>
 <tr>
 <td><code>1</code></td>
-<td>Top-level summary only (default)</td>
+<td>Top-level summary only</td>
 </tr>
 <tr>
 <td><code>2</code></td>
-<td>Adds the top-level steps and their <code>CALLING</code>/<code>COMPLETED</code> call boundaries</td>
+<td>Adds the top-level steps and their <code>CALLING</code>/<code>COMPLETED</code> call boundaries (default)</td>
 </tr>
 <tr>
 <td><code>3</code></td>
@@ -2177,6 +2225,12 @@ messages. Each level above the default adds one layer:</p>
 <pre><code class="language-bash"># Show the top-level steps and the workflows they call
 cqflow run workflow.yml --mode=run --log-depth=2
 </code></pre>
+<h3 id="immediate-output">Immediate Output</h3>
+<p>Messages are flushed as soon as they are written, so a long run reports
+progress in real time rather than printing everything when it finishes.
+The run also switches standard output to line buffering, so progress
+printed by an action appears immediately even when the output is piped to
+a file.</p>
 <h3 id="status-messages">Status Messages</h3>
 <p>With <code>--log-depth=2</code> or higher, each entry displays a status:</p>
 <table>
@@ -2189,9 +2243,14 @@ cqflow run workflow.yml --mode=run --log-depth=2
 </thead>
 <tbody>
 <tr>
+<td>RUNNING</td>
+<td>—</td>
+<td>The action has started; printed before it runs</td>
+</tr>
+<tr>
 <td>EXECUTED</td>
 <td>WOULD EXECUTE</td>
-<td>Entry processed successfully</td>
+<td>Entry processed successfully, with its elapsed time</td>
 </tr>
 <tr>
 <td>FORCED</td>
@@ -2227,8 +2286,9 @@ cqflow run workflow.yml --mode=run --log-depth=2
 </table>
 <p>Example output:</p>
 <pre><code>2026-03-15 14:23:01 [./hc_std.yml] CALLING Run bnlearn hc with standard ordering
-2026-03-15 14:23:01   [evaluate] EXECUTED eval-step [network=asia]
-2026-03-15 14:23:02 [./hc_std.yml] COMPLETED Run bnlearn hc with standard ordering (1 steps: 1 executed)
+2026-03-15 14:23:01   [evaluate] RUNNING eval-step [network=asia]
+2026-03-15 14:23:13   [evaluate] EXECUTED eval-step [network=asia] (12.4s)
+2026-03-15 14:23:14 [./hc_std.yml] COMPLETED Run bnlearn hc with standard ordering (1 steps: 1 executed)
 </code></pre>
 <p>Messages from a sub-workflow are indented by two spaces per call level.
 A failed run finishes with an <code>ERRORS:</code> list that names each failing step
@@ -2254,6 +2314,39 @@ cqflow import-cache -i ./exported -o results/restored.db
 # Import from zip file
 cqflow import-cache -i results.zip -o results/restored.db
 </code></pre>
+<h3 id="describe-cache">Describe Cache</h3>
+<p>Inspect a cache without exporting it:</p>
+<pre><code class="language-bash">cqflow describe-cache -i results/metrics.db
+</code></pre>
+<p>The report shows the full path and size of the file, the object type the
+cache holds, how many entries and objects it contains, and the possible
+values of each matrix variable with their fill counts:</p>
+<pre><code class="language-text">Cache description
+
+  File        : C:\work\results\metrics.db
+  Size        : 1.2 MByte (1,258,291 Bytes)
+  Object type : metrics
+  Entries     : 8 possible / 6 with an entry / 5 with an object
+
+Key schema (possible / entry / object):
+
+  network (str)            8 / 6 / 5
+    asia                   4 / 3 / 3
+    cancer                 4 / 3 / 2
+
+Example entry:
+
+  key      : {&quot;network&quot;: &quot;asia&quot;, &quot;seed&quot;: 1}
+  object   : type=metrics, format=json, action=evaluate_graph, 2.1 KByte
+  metadata : ...
+</code></pre>
+<p>"Possible" is the Cartesian product of the matrix values found in the
+cache, because a cache does not record the matrix it was produced from.
+A partitioned cache therefore shows a higher possible count than entry
+count when combinations are missing. Values that were never attempted
+are not known to the command.</p>
+<p>Counting objects decompresses every entry, so a very large graph cache
+takes longer to describe than an empty one.</p>
 <h2 id="workflow-file-conventions">Workflow File Conventions</h2>
 <p>Workflow files typically use <code>.yml</code> or <code>.yaml</code> extension:</p>
 <pre><code>workflows/
@@ -2404,10 +2497,10 @@ cqflow import-cache -i results.zip -o results/restored.db
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

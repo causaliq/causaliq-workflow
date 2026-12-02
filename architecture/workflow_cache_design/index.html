@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1425,22 +1425,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#metadata-mutability-and-cache-queries" class="md-nav__link">
+  <a href="#entry-replacement-and-cache-queries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metadata Mutability and Cache Queries
+        Entry Replacement and Cache Queries
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Metadata Mutability and Cache Queries">
+    <nav class="md-nav" aria-label="Entry Replacement and Cache Queries">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#mutable-metadata" class="md-nav__link">
+  <a href="#entries-are-replaced-never-mutated" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mutable Metadata
+        Entries are replaced, never mutated
       
     </span>
   </a>
@@ -2266,22 +2266,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#metadata-mutability-and-cache-queries" class="md-nav__link">
+  <a href="#entry-replacement-and-cache-queries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metadata Mutability and Cache Queries
+        Entry Replacement and Cache Queries
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Metadata Mutability and Cache Queries">
+    <nav class="md-nav" aria-label="Entry Replacement and Cache Queries">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#mutable-metadata" class="md-nav__link">
+  <a href="#entries-are-replaced-never-mutated" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mutable Metadata
+        Entries are replaced, never mutated
       
     </span>
   </a>
@@ -2664,6 +2664,10 @@ matrix:
 </code></pre>
 <p>This constraint keeps the implementation simple. Future versions may support
 schema migration if needed.</p>
+<p>The variable names are <strong>pinned in the cache config</strong> when the first entry
+is written, so validating a write is a comparison against that record rather
+than a scan of every entry. A cache written before pinning takes one read to
+learn its key names; the write path then reports a mismatch in the same way.</p>
 <h4 id="key-derivation">Key Derivation</h4>
 <p>The cache key is a SHA-256 hash (truncated to 16 hex characters) of the
 <strong>workflow matrix variable values</strong> for that step execution:</p>
@@ -2777,7 +2781,7 @@ but possible. The <code>seq</code> column handles multiple entries with the same
     seq = 0
     for row_seq, row_key_json in rows:
         if row_key_json == key_json:
-            # Exact match - update existing entry
+            # Exact match - replace the existing entry
             seq = row_seq
             self._delete_entry(hash, seq)  # Remove old data blobs
             break
@@ -2853,21 +2857,16 @@ handles them correctly when they occur.</p>
 </tbody>
 </table>
 <p>New types can be added by implementing <code>EntryEncoder</code> - no schema changes.</p>
-<h2 id="metadata-mutability-and-cache-queries">Metadata Mutability and Cache Queries</h2>
-<h3 id="mutable-metadata">Mutable Metadata</h3>
-<p>While <strong>matrix keys are immutable</strong> (they define entry identity), <strong>metadata
-can be updated</strong> after entry creation. This enables analysis workflows that
-enrich cached results:</p>
-<pre><code class="language-python"># Update metadata for an existing entry
-cache.update_metadata(
-    key={&quot;algorithm&quot;: &quot;pc&quot;, &quot;network&quot;: &quot;asia&quot;},
-    metadata_updates={&quot;bic_score&quot;: -1523.4, &quot;evaluated_at&quot;: &quot;2026-02-04&quot;}
-)
-</code></pre>
-<p><strong>Use cases:</strong>
-- Scoring workflows that evaluate cached graphs
-- Adding benchmark results to existing entries
-- Annotating entries with review status or notes</p>
+<h2 id="entry-replacement-and-cache-queries">Entry Replacement and Cache Queries</h2>
+<h3 id="entries-are-replaced-never-mutated">Entries are replaced, never mutated</h3>
+<p>Matrix keys define entry identity and are immutable. An entry is also
+written as a whole: one action produces one entry holding its version 2
+metadata and at most one typed object, and a later write for the same key
+replaces it. Metadata is never merged into an existing entry, so the
+latest run wins, including when a failure replaces a successful result.</p>
+<p>A step that records a second kind of result writes to its own typed
+cache. For example, <code>evaluate_graph</code> writes a <code>metrics</code> object to a
+metrics cache rather than annotating the discovery cache.</p>
 <h3 id="cache-as-workflow-input">Cache as Workflow Input</h3>
 <p>Workflow steps can use a Workflow Cache as an <strong>input source</strong>, selecting
 entries via predicates:</p>
@@ -2881,7 +2880,7 @@ steps:
         algorithm: [pc, ges]
         # Metadata predicates (may require scan)
         bic_score: null            # Not yet scored
-    cache_output: &quot;results/discovery_cache.db&quot;  # Update same cache
+    cache_output: &quot;results/scored.db&quot;   # Write scored metrics
 </code></pre>
 <h3 id="entry-selection-predicates">Entry Selection Predicates</h3>
 <p>Predicates can filter on matrix keys or metadata:</p>
@@ -3042,6 +3041,11 @@ paths to cache hashes and full matrix key values:</p>
     logger.info(&quot;Skipping: result already cached&quot;)
     return cache.get(context.matrix_values, &quot;graph&quot;)
 </code></pre>
+<p>In <code>run</code> mode the check happens <strong>before</strong> a step's input caches are
+scanned, so a resumed sweep costs one indexed lookup per entry instead of a
+scan of the step's inputs. The step's stored status is <code>skipped</code> with reason
+<code>cached</code>. <code>force</code> runs such steps anyway, and <code>dry-run</code> reports
+<code>would_skip</code> after its scan.</p>
 <h2 id="aggregation-mode">Aggregation Mode</h2>
 <p>Aggregation mode enables workflow steps to consume entries from multiple cache
 entries, essential for research workflows that merge graphs or compute
@@ -3076,22 +3080,33 @@ steps:
       output: results/merged.db
 </code></pre>
 <h3 id="entry-scanning-flow">Entry Scanning Flow</h3>
-<p>The <code>_scan_aggregation_inputs()</code> method scans a memoised per-cache index
+<p>The <code>_scan_input_entries()</code> method scans a memoised per-cache index
 rather than re-reading the cache for every matrix job:</p>
 <ol>
-<li>Build or reuse an index of each entry's matrix values and reporting view
-   (<code>WorkflowCache.list_entry_summaries()</code>, which does not decompress object
-   payloads)</li>
-<li>Apply the filter expression (if present)</li>
+<li>Build or reuse an index of each entry's matrix values and compressed
+   metadata (<code>WorkflowCache.list_entry_records()</code>, which does not decompress
+   object payloads or metadata)</li>
 <li>Match entries against the current matrix values</li>
-<li>Load only matched entries in full and return them as entry dictionaries</li>
+<li>Build the reporting view and apply the filter expression (if present)
+   for the matched entries only</li>
+<li>Load only the surviving entries in full and return them as entry
+   dictionaries</li>
 </ol>
+<p>The matrix comparison runs first because both predicates only narrow the
+candidate set: the surviving entries are the same either way, but a filter
+is then evaluated for the job's entries rather than for the whole cache.
+Metadata is decompressed lazily, and a job that matches no entry does not
+open the cache at all. A <code>random()</code> population is resolved from the whole
+index and reads matrix values directly, so an unresolvable name is the only
+case that decompresses metadata for every entry.</p>
 <p>The index is held on the executor and invalidated whenever the cache is
 written, so results stay consistent within a run while avoiding repeated
 full-cache reads.</p>
 <pre><code class="language-python"># Scan statistics logged during execution
-# &quot;Aggregation scan: scanned=100, filtered=20, matched=8&quot;
+# &quot;Entry scan: scanned=100, filtered=20, matched=8&quot;
 </code></pre>
+<p><code>scanned</code> counts indexed entries, <code>filtered</code> counts matrix-matching entries
+rejected by the filter, and <code>matched</code> counts entries handed to the action.</p>
 <h3 id="filter-expressions">Filter Expressions</h3>
 <p>The <code>filter</code> parameter accepts expressions evaluated against the shared
 reporting view:</p>
@@ -3266,10 +3281,10 @@ evaluator cannot address dotted keys directly.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2323,9 +2323,9 @@ action has specific parameters documented in its package.</p>
   input: &quot;results/graphs.db&quot;
   output: &quot;results/merged.db&quot;
 </code></pre>
-<p>Actions follow one of two patterns — create or aggregate — determined by
-whether the step reads a workflow cache. Steps that write plain files run
-once. See <a href="../action_patterns/">Action Patterns</a>.</p>
+<p>Actions follow one of three patterns — produce, map or aggregate —
+determined by what the step reads from the workflow cache. Steps that write
+plain files run once. See <a href="../action_patterns/">Action Patterns</a>.</p>
 <h2 id="matrix-expansion">Matrix Expansion</h2>
 <p>The <strong>matrix</strong> feature runs steps across multiple parameter combinations,
 essential for comparative experiments.</p>
@@ -2512,11 +2512,14 @@ workflow key, or supply it with 'with:' in the calling workflow or
 <p>A workflow that is called from another workflow also sees the caller's
 parameter names, and the CLI passes <code>--param</code> names to the parser, so a
 template may reference a value that is supplied at run time.</p>
-<p>AGGREGATE steps also see the matrix keys derived from their input caches, so
-<code>{{network}}</code> resolves from a learned graph cache even when the workflow
-declares no matrix. When an input cache does not exist yet — it may be
-produced by an earlier step — that step's variables are resolved at runtime
-instead.</p>
+<p>Steps that read a cache also see the matrix keys derived from their input
+caches, so <code>{{network}}</code> resolves from a learned graph cache even when the
+workflow declares no matrix. A templated cache path is resolved first from
+the workflow's declared parameter defaults and the values supplied by the
+caller or <code>--param</code>, so <code>input: {{cache_dir}}/graphs.db</code> derives the same
+keys as a literal path. When an input cache does not exist yet — it may be
+produced by an earlier step — that step's variables are resolved at
+runtime instead.</p>
 
 
 
@@ -2614,10 +2617,10 @@ instead.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1403,10 +1403,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#8-create-and-aggregate-only" class="md-nav__link">
+  <a href="#8-produce-map-and-aggregate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. CREATE and AGGREGATE only
+        8. Produce, map and aggregate
       
     </span>
   </a>
@@ -1993,10 +1993,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#8-create-and-aggregate-only" class="md-nav__link">
+  <a href="#8-produce-map-and-aggregate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. CREATE and AGGREGATE only
+        8. Produce, map and aggregate
       
     </span>
   </a>
@@ -2130,6 +2130,11 @@ legitimate edgeless graph, for instance — and could be scored, so failures
 are recorded only in metadata. The entry replaces any prior entry for the
 key: the latest run wins, including when a failure replaces a previously
 successful result.</p>
+<p>A failure entry holds no object, so it declares no object type: the cache
+type is pinned only when it is already known. A failure recorded before the
+cache's first successful write therefore leaves the cache unpinned, and the
+type is pinned by the first typed write that follows. The executor records
+every failure through <code>WorkflowCache.put_failure</code>.</p>
 <p>Consumers propagate failures rather than hiding them: <code>evaluate_graph</code> does
 not compute metrics from a failed input, but writes a provenance-only entry
 to the metrics cache (<code>status: input_failed</code> with the upstream error), so
@@ -2148,35 +2153,50 @@ example <code>seed</code>).</p>
 <p>One workflow file can write to several typed caches, so the number of
 caches scales with the number of object types rather than with pipeline
 stages.</p>
-<h3 id="8-create-and-aggregate-only">8. CREATE and AGGREGATE only</h3>
-<p>Two behavioural patterns remain, and they are distinguished by whether the
-step reads a workflow cache:</p>
+<h3 id="8-produce-map-and-aggregate">8. Produce, map and aggregate</h3>
+<p>The behavioural patterns are distinguished by the shape of the cache
+mapping, and there are three:</p>
 <table>
 <thead>
 <tr>
 <th>Pattern</th>
-<th>Cache input (<code>input</code> points at <code>.db</code>)</th>
+<th>Cache input</th>
 <th>Requirement</th>
+<th>Entries per job</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CREATE</td>
+<td>PRODUCE</td>
 <td>No</td>
 <td><code>output</code> cache and <code>matrix</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP</td>
+<td>Yes</td>
+<td><code>input</code> and <code>output</code>; <code>matrix</code> optional, taken from the input cache</td>
+<td>exactly one</td>
 </tr>
 <tr>
 <td>AGGREGATE</td>
 <td>Yes</td>
-<td><code>input</code> cache(s); <code>output</code> optional</td>
+<td><code>input</code>, <code>output</code> and a grouping <code>matrix</code></td>
+<td>one or more</td>
 </tr>
 </tbody>
 </table>
-<p><code>UPDATE</code> and <code>NOCACHES</code> are removed. <code>plot</code> becomes AGGREGATE because it
-reads a metrics cache rather than a CSV file.</p>
-<p><code>ActionPattern</code> is retained as a two-value enum for explicit declaration and
-validation, while the executor may also derive AGGREGATE from the presence
-of a <code>.db</code> cache input.</p>
+<p><code>UPDATE</code> and <code>NOCACHES</code> are removed. <code>plot</code> is AGGREGATE because it groups
+a metrics cache into a report rather than reading a CSV file.</p>
+<p>MAP exists because <code>evaluate_graph</code> and <code>best_graph</code> map one entry to one
+entry: declaring them AGGREGATE described a grouping that never happened,
+and forced them to state a matrix they merely inherited. Matrix inheritance
+belongs to MAP alone. A grouping step must state its dimensions, because
+inheriting them would match one entry per group and copy the input rather
+than summarise it.</p>
+<p><code>ActionPattern</code> is retained as the declaration the executor validates
+against, and the executor may also derive entry scanning from the presence
+of a <code>.db</code> cache input when an action declares no pattern.</p>
 <h3 id="9-learn_graph-graph-and-trace-caches">9. <code>learn_graph</code> graph and trace caches</h3>
 <p><code>learn_graph</code> reuses the <code>trace</code> argument name, but it is now a workflow
 cache path (<code>.db</code>). When <code>trace</code> is provided the trace object is written to
@@ -2344,10 +2364,10 @@ tooling is provided. Caches remain disposable until the Zenodo deposit.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

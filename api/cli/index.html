@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1695,6 +1695,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#causaliq_workflow.cli.describe_cache_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        describe_cache_command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#causaliq_workflow.cli.export_cache" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1784,6 +1795,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#immediate-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#error-summary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1815,6 +1837,17 @@
     <span class="md-ellipsis">
       
         Import Cache Command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe-cache-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe Cache Command
       
     </span>
   </a>
@@ -2032,6 +2065,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#causaliq_workflow.cli.describe_cache_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        describe_cache_command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#causaliq_workflow.cli.export_cache" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2121,6 +2165,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#immediate-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#error-summary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2152,6 +2207,17 @@
     <span class="md-ellipsis">
       
         Import Cache Command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe-cache-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe Cache Command
       
     </span>
   </a>
@@ -2262,11 +2328,13 @@
 <p>The command-line interface provides direct workflow execution and cache
 management capabilities.</p>
 <h2 id="command-overview">Command Overview</h2>
-<p>causaliq-workflow provides three main commands:</p>
+<p>causaliq-workflow provides four main commands:</p>
 <ul>
 <li><strong>cqflow run</strong> - Execute workflow files</li>
 <li><strong>cqflow export-cache</strong> - Export cache entries to directory or zip file</li>
 <li><strong>cqflow import-cache</strong> - Import cache entries from directory or zip file</li>
+<li><strong>cqflow describe-cache</strong> - Inspect a cache's entries, objects and
+  matrix coverage</li>
 </ul>
 <p><code>cqflow</code> is an alias for <code>causaliq-workflow</code>.</p>
 <h2 id="core-interface">Core Interface</h2>
@@ -2309,6 +2377,13 @@ management capabilities.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="            describe_cache_command (causaliq_workflow.cli.describe_cache_command)" href="#causaliq_workflow.cli.describe_cache_command">describe_cache_command</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Describe a workflow cache's entries, objects and matrix coverage.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="            export_cache (causaliq_workflow.cli.export_cache)" href="#causaliq_workflow.cli.export_cache">export_cache</a></code></b>
             –
             <div class="doc-md-description">
@@ -2342,7 +2417,7 @@ management capabilities.</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
@@ -2369,7 +2444,37 @@ management capabilities.</p>
         <p>CausalIQ Workflow - Execute and manage causal discovery workflows.</p>
 <p>Use 'cqwork run' to execute workflows.
 Use 'cqwork export-cache' to export cache entries.
-Use 'cqwork import-cache' to import cache entries.</p>
+Use 'cqwork import-cache' to import cache entries.
+Use 'cqwork describe-cache' to inspect cache entries and coverage.</p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="causaliq_workflow.cli.describe_cache_command" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">describe_cache_command</span>
+
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">describe_cache_command</span><span class="p">(</span><span class="n"><span title="causaliq_workflow.cli.describe_cache_command(cache_file)">cache_file</span></span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Describe a workflow cache's entries, objects and matrix coverage.</p>
+<p>Reports the cache file's path and size, the object type it holds,
+how many entries and objects it contains, the possible values of
+each matrix variable with their fill counts, and one example entry.</p>
+<p>Examples:</p>
+<pre><code>cqflow describe-cache -i results/metrics.db
+
+cqflow describe-cache -i results/graphs.db
+</code></pre>
 
           
 
@@ -2465,7 +2570,7 @@ cqwork import-cache -i results.zip -o cache.db
 
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_workflow</span><span class="p">(</span>
-    <span class="n"><span title="causaliq_workflow.cli.run_workflow(workflow_file)">workflow_file</span></span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(mode)">mode</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(log_depth)">log_depth</span></span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(raw_params)">raw_params</span></span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n"><span title="causaliq_workflow.cli.run_workflow(workflow_file)">workflow_file</span></span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(mode)">mode</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(log_depth)">log_depth</span></span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="causaliq_workflow.cli.run_workflow(raw_params)">raw_params</span></span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
@@ -2515,8 +2620,8 @@ cqflow run experiment.yml --mode=run --log-depth=2
 <ul>
 <li><code>--mode</code> - Execution mode: <code>dry-run</code> (default), <code>run</code>, or <code>force</code></li>
 <li><code>--log-depth</code> - Maximum workflow nesting depth to report: <code>0</code> is
-  silent, <code>1</code> reports the top-level summary (default), <code>2</code> adds the
-  top-level steps, <code>3</code> also adds first-level sub-workflow steps, and so
+  silent, <code>1</code> reports the top-level summary, <code>2</code> adds the top-level
+  steps (default), <code>3</code> also adds first-level sub-workflow steps, and so
   on. <code>CAUSALIQ_LOG_DEPTH</code> supplies the default</li>
 <li><code>--param NAME=VALUE</code> / <code>-p</code> - Workflow parameter, repeatable. A name
   matching a matrix entry replaces that entry; other names override a
@@ -2546,7 +2651,7 @@ value above <code>1</code> adds one more level of workflow nesting:</p>
 </tr>
 <tr>
 <td><code>2</code></td>
-<td>Also the top-level steps, including the <code>CALLING</code> and <code>COMPLETED</code> boundaries of workflows they call</td>
+<td>Also the top-level steps, including the <code>CALLING</code> and <code>COMPLETED</code> boundaries of workflows they call (default)</td>
 </tr>
 <tr>
 <td><code>3</code></td>
@@ -2571,9 +2676,14 @@ following statuses:</p>
 </thead>
 <tbody>
 <tr>
+<td><strong>RUNNING</strong></td>
+<td>-</td>
+<td>The action has started; the line is written before it runs</td>
+</tr>
+<tr>
 <td><strong>EXECUTED</strong></td>
 <td>WOULD EXECUTE</td>
-<td>Job processed successfully</td>
+<td>Job processed successfully, with its elapsed time</td>
 </tr>
 <tr>
 <td><strong>FORCED</strong></td>
@@ -2609,12 +2719,21 @@ following statuses:</p>
 </table>
 <p>Example output with <code>--log-depth=3</code>:</p>
 <pre><code>2026-03-11 14:23:01 [./hc_std.yml] CALLING Run bnlearn hc with standard ordering
-2026-03-11 14:23:01   [learn_graph] EXECUTED eval-step [network=asia]
-2026-03-11 14:23:02 [./hc_std.yml] COMPLETED Run bnlearn hc with standard ordering (1 steps: 1 executed)
+2026-03-11 14:23:01   [learn_graph] RUNNING eval-step [network=asia]
+2026-03-11 14:23:13   [learn_graph] EXECUTED eval-step [network=asia] (12.4s)
+2026-03-11 14:23:14 [./hc_std.yml] COMPLETED Run bnlearn hc with standard ordering (1 steps: 1 executed)
 </code></pre>
 <p>The two spaces before a message mark its call depth, so the entry and
 exit of each sub-workflow are visible. The <code>COMPLETED</code> line counts the
 steps performed by the called workflow <strong>and</strong> any workflows it called.</p>
+<h4 id="immediate-output">Immediate Output</h4>
+<p>Every message is written and flushed as soon as it is produced, so a long
+run reports progress instead of releasing the whole transcript when it
+ends. Standard output is also switched to line buffering for the duration
+of a run, so progress printed by an action provider appears immediately
+too - even when the CLI output is piped to a file or captured by another
+program. Use <code>causaliq_workflow.terminal</code> for the same behaviour in
+embedded callers.</p>
 <p><strong>Note</strong>: The <code>filter</code> parameter excludes entries from processing entirely
 (IGNORED), whilst conservative execution skips entries that have already been
 processed (SKIPPED). Force mode (<code>--mode=force</code>) bypasses conservative
@@ -2652,6 +2771,21 @@ cqflow import-cache -i results.zip -o new_cache.db
 <ul>
 <li><code>-i, --input</code> - Path to exported directory or .zip file</li>
 <li><code>-o, --output</code> - Destination WorkflowCache database file (.db)</li>
+</ul>
+<h3 id="describe-cache-command">Describe Cache Command</h3>
+<p>Report the contents and matrix coverage of a cache:</p>
+<pre><code class="language-bash">cqflow describe-cache -i results.db
+</code></pre>
+<p>The report contains the cache file's full path and size, the object type
+it holds, the number of possible, present and object-bearing entries, the
+possible values of each matrix variable with their counts, and one
+example entry. "Possible" counts are the Cartesian product of the matrix
+values observed in the cache; a value that was never attempted is not
+counted. Counting objects decompresses the entries, so a large graph
+cache takes longer to describe than an empty one.</p>
+<p>Options:</p>
+<ul>
+<li><code>-i, --input</code> - Path to WorkflowCache database file (.db)</li>
 </ul>
 <h2 id="cicd-integration">CI/CD Integration</h2>
 <h3 id="github-actions-integration">GitHub Actions Integration</h3>
@@ -2828,10 +2962,10 @@ cqflow import-cache -i results.zip -o local_cache.db
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

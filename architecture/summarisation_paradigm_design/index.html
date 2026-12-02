@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2471,9 +2471,11 @@ combined for analysis, model averaging, or comparison.</p>
 <h3 id="matrix-variable-handling">Matrix Variable Handling</h3>
 <p>Matrix variables serve different purposes depending on the action pattern:</p>
 <ul>
-<li><strong>CREATE pattern</strong>: Matrix variables must be used in <code>{{variable}}</code>
+<li><strong>Produce pattern</strong>: Matrix variables must be used in <code>{{variable}}</code>
   templates to produce distinct action invocations.</li>
-<li><strong>AGGREGATE pattern</strong>: Matrix variables define grouping dimensions for
+<li><strong>Map pattern</strong>: Matrix variables template parameters (or are inherited
+  from the input cache), because each input entry maps to one output entry.</li>
+<li><strong>Aggregate pattern</strong>: Matrix variables define grouping dimensions for
   entry selection. They are <strong>not</strong> required in parameter templates since
   they control which cache entries are passed to the action.</li>
 <li><strong>Run-once steps</strong>: A step writing a plain file runs once, so matrix
@@ -2508,7 +2510,7 @@ steps:
 <li>A workflow <code>matrix</code> definition</li>
 <li>An <code>input</code> parameter with <code>.db</code> cache file(s)</li>
 </ol>
-<pre><code class="language-python">def _is_aggregation_step(
+<pre><code class="language-python">def _is_entry_scan_step(
     self,
     step: Dict[str, Any],
     matrix: Dict[str, List[Any]],
@@ -2539,7 +2541,7 @@ class AggregationConfig:
 <p>Aggregation execution has two phases:</p>
 <h4 id="phase-1-scan">Phase 1: Scan</h4>
 <p>The scan phase reads input caches, applies filters, and groups entries:</p>
-<pre><code class="language-python">def _scan_aggregation_inputs(
+<pre><code class="language-python">def _scan_input_entries(
     self,
     config: AggregationConfig,
     matrix_values: Dict[str, Any],
@@ -2552,31 +2554,39 @@ class AggregationConfig:
 once per run:</p>
 <ol>
 <li>Build or reuse a <strong>memoised scan index</strong> for each input cache. The
-   index holds each entry's parsed matrix values and flattened metadata,
-   read via <code>WorkflowCache.list_entry_summaries()</code> without decompressing
-   object payloads (e.g. graphs).</li>
-<li>Apply the filter expression (if present) against the flattened
-   metadata; rejected entries are counted as <code>filtered</code>.</li>
-<li>Match surviving entries to the current matrix combination; non-matching
-   entries are skipped.</li>
-<li>Load only the <strong>matched</strong> entries in full (via <code>cache.get()</code>) and
+   index holds each entry's parsed matrix values and its compressed
+   metadata, read via <code>WorkflowCache.list_entry_records()</code> without
+   decompressing object payloads (e.g. graphs) or metadata.</li>
+<li>Match entries to the current matrix combination. A job that matches no
+   entry does not open the cache at all.</li>
+<li>Build the reporting view and apply the filter expression (if present)
+   for the matched entries only; rejected entries are counted as
+   <code>filtered</code>.</li>
+<li>Load only the <strong>surviving</strong> entries in full (via <code>cache.get()</code>) and
    return them with provenance.</li>
 </ol>
-<p>The <code>random()</code> filter population and the matching step both read from the
-same index, so a large cache is not re-read for every matrix combination.
-A cache's index is discarded whenever that cache is written (a step store
-or an UPDATE), so later scans observe new entries.</p>
+<p>Matching before filtering is what keeps a scan cheap: both predicates only
+narrow the candidate set, so the surviving entries are the same either way,
+but the filter then runs for the job's entries rather than for the whole
+cache.</p>
+<p>The <code>random()</code> filter population reads from the same index and answers from
+matrix values where it can, so resolving it decompresses metadata only when
+a random variable is not a matrix value. A cache's index is discarded
+whenever that cache is written, so later scans observe new entries.</p>
 <p><strong>Performance:</strong></p>
 <p>Scanning is O(cache entries) per input cache rather than
 O(matrix jobs × cache entries): the index is built once and reused across
-every matrix job and across the validation and execution passes. Only
+every matrix job and across the validation and execution passes, and entry
+metadata is decompressed lazily for the entries a job actually keeps. Only
 matched entries pay the cost of decompressing their object payloads.</p>
+<p>A run that skips every entry costs one indexed lookup per entry: the
+cached-output check happens before the input scan.</p>
 <h4 id="phase-2-execute">Phase 2: Execute</h4>
 <p>The execute phase passes grouped entries to the action:</p>
 <pre><code class="language-python"># In _execute_job:
-agg_config = self._get_aggregation_config(step, matrix)
+agg_config = self._get_entry_scan_config(step, matrix)
 if agg_config is not None:
-    matching_entries = self._scan_aggregation_inputs(
+    matching_entries = self._scan_input_entries(
         agg_config,
         job,  # Current matrix values
     )
@@ -2727,11 +2737,11 @@ name the producer.</p>
 </code></pre>
 <h2 id="logging">Logging</h2>
 <p>Aggregation operations log statistics:</p>
-<pre><code>Aggregation scan: scanned=45, filtered=3, matched=15
+<pre><code>Entry scan: scanned=45, filtered=3, matched=15
 </code></pre>
 <ul>
 <li><code>scanned</code>: Total entries examined</li>
-<li><code>filtered</code>: Entries rejected by filter</li>
+<li><code>filtered</code>: Matrix-matching entries rejected by the filter</li>
 <li><code>matched</code>: Entries matching current matrix values</li>
 </ul>
 <h2 id="error-handling">Error Handling</h2>
@@ -2887,10 +2897,10 @@ if config.filter_expr:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

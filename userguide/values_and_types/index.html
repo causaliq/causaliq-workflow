@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -579,6 +579,17 @@
     <span class="md-ellipsis">
       
         Lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list-valued-matrix-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List-Valued Matrix Entries
       
     </span>
   </a>
@@ -1840,6 +1851,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#list-valued-matrix-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List-Valued Matrix Entries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-quote" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2028,6 +2050,27 @@ separate job. A list item must be text, a number or a boolean, so a nested
 list and a <code>null</code> item are rejected. Because a list has no text form, a
 list parameter may only be a whole step parameter value — see
 <a href="../core_concepts/#workflow-parameters">Core Concepts</a>.</p>
+<h2 id="list-valued-matrix-entries">List-Valued Matrix Entries</h2>
+<p>A matrix entry may itself be a list of scalars. Each entry is still one job
+value, and it is delivered whole to any parameter that templates the
+dimension:</p>
+<pre><code class="language-yaml">matrix:
+  network: [asia]
+  fusion_weights:
+    - [0.5, 0.5]
+    - [0.25, 0.75]
+
+steps:
+  - name: Fuse the ensembles
+    uses: causaliq-analysis
+    with:
+      action: merge_graphs
+      weights: &quot;{{fusion_weights}}&quot;   # the whole pair, as a list
+      output: results/fused.db
+</code></pre>
+<p>This is how a sweep supplies a multi-value parameter, such as a pair of
+complementary weights. The list is part of the cache key, so every entry
+produces a distinct job.</p>
 <h2 id="when-to-quote">When to Quote</h2>
 <p>Quote a value only when YAML would otherwise read it as syntax or as a
 different type.</p>
@@ -2268,10 +2311,10 @@ internal, disposable artefacts.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

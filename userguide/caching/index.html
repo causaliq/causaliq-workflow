@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -769,6 +769,17 @@
     <span class="md-ellipsis">
       
         Exporting and Importing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#describing-a-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describing a Cache
       
     </span>
   </a>
@@ -2008,6 +2019,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#describing-a-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describing a Cache
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cache-schema-consistency" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2188,6 +2210,10 @@ already been completed:</p>
 <li><strong>Aggregate steps</strong>: Skip if output entry with matching key exists</li>
 <li><strong>Run-once steps</strong>: Execute on the first job only</li>
 </ul>
+<p>A cached aggregate step is skipped <strong>before</strong> its input caches are scanned,
+so resuming a large sweep costs one cache lookup per entry rather than a
+scan of every input entry. The step is recorded as skipped with the reason
+<code>cached</code>.</p>
 <p>This enables:</p>
 <ul>
 <li><strong>Resumable workflows</strong>: Restart interrupted workflows without re-running
@@ -2239,6 +2265,13 @@ cqflow export-cache -i results/graphs.db -o results.zip
 
 # Import from export
 cqflow import-cache -i ./exported -o results/restored.db
+</code></pre>
+<h2 id="describing-a-cache">Describing a Cache</h2>
+<p><code>cqflow describe-cache</code> reports the object type a cache holds, how many
+entries and objects it contains, and how its matrix values cover the
+possible combinations. It is read-only and is useful before exporting or
+aggregating a partitioned cache:</p>
+<pre><code class="language-bash">cqflow describe-cache -i results/graphs.db
 </code></pre>
 <p>Exported format uses:</p>
 <ul>
@@ -2370,10 +2403,10 @@ with WorkflowCache(&quot;results/graphs.db&quot;) as cache:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

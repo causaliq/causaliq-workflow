@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1912,6 +1912,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#causaliq_workflow.workflow.AggregationConfig.derive_matrix_vars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        derive_matrix_vars
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#causaliq_workflow.workflow.AggregationConfig.filter_expr" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2617,6 +2628,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#causaliq_workflow.workflow.AggregationConfig.derive_matrix_vars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        derive_matrix_vars
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#causaliq_workflow.workflow.AggregationConfig.filter_expr" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2726,11 +2748,17 @@ names so existing imports keep resolving:</p>
 <li><code>templates</code> — template variable extraction, resolution and step-name
   expansion;</li>
 <li><code>patterns</code> — step pattern detection;</li>
-<li><code>filters</code> — shared reporting view construction and filter resolution;</li>
-<li><code>aggregation</code> — AGGREGATE pattern configuration and input scanning;</li>
+<li><code>filters</code> — filter literal rewriting before validation;</li>
+<li><code>entry_scan</code> — input cache-entry scanning configuration for grouping and
+  mapping steps;</li>
 <li><code>validation</code> / <code>validation_entries</code> — configuration and per-entry
   validation;</li>
-<li><code>execution</code> — parsing and job execution;</li>
+<li><code>job_state</code> — per-job execution state shared by the execution mixins;</li>
+<li><code>execution</code> — parsing, execution entry points and the job loop;</li>
+<li><code>step_runner</code> — running one step: action calls, skips and dry-run
+  previews;</li>
+<li><code>step_store</code> — storing step results and failures, and logging step
+  completion;</li>
 <li><code>subworkflow</code> / <code>frames</code> — calling another workflow;</li>
 <li><code>provenance</code> — provenance collection for cache entries;</li>
 <li><code>executor</code> — the composed <code>WorkflowExecutor</code>.</li>
@@ -2752,6 +2780,102 @@ names so existing imports keep resolving:</p>
 </code></pre></div>
 
     <div class="doc doc-contents first">
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            WorkflowExecutor (causaliq_workflow.workflow.WorkflowExecutor)" href="#causaliq_workflow.workflow.WorkflowExecutor" id="mermaid-link-causaliq_workflow.workflow.WorkflowExecutor"></a>
+                  <span title="causaliq_workflow.workflow.matrix.MatrixMixin"></span>
+                  <span title="causaliq_workflow.workflow.templates.TemplateMixin"></span>
+                  <span title="causaliq_workflow.workflow.patterns.PatternMixin"></span>
+                  <span title="causaliq_workflow.workflow.subworkflow.SubWorkflowMixin"></span>
+                  <span title="causaliq_workflow.workflow.entry_scan.EntryScanMixin"></span>
+                  <span title="causaliq_workflow.workflow.step_runner.StepRunnerMixin"></span>
+                  <span title="causaliq_workflow.workflow.step_store.StepStoreMixin"></span>
+                  <span title="causaliq_workflow.workflow.validation.ValidationMixin"></span>
+                  <span title="causaliq_workflow.workflow.validation_entries.EntryValidationMixin"></span>
+                  <span title="causaliq_workflow.workflow.execution.ExecutionMixin"></span>
+                  <span title="causaliq_workflow.workflow._base.WorkflowExecutorBase"></span>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_workflow.workflow.WorkflowExecutor">
+              flowchart TD
+              causaliq_workflow.workflow.WorkflowExecutor[WorkflowExecutor]
+              causaliq_workflow.workflow.matrix.MatrixMixin[MatrixMixin]
+              causaliq_workflow.workflow.templates.TemplateMixin[TemplateMixin]
+              causaliq_workflow.workflow.patterns.PatternMixin[PatternMixin]
+              causaliq_workflow.workflow.subworkflow.SubWorkflowMixin[SubWorkflowMixin]
+              causaliq_workflow.workflow.entry_scan.EntryScanMixin[EntryScanMixin]
+              causaliq_workflow.workflow.step_runner.StepRunnerMixin[StepRunnerMixin]
+              causaliq_workflow.workflow.step_store.StepStoreMixin[StepStoreMixin]
+              causaliq_workflow.workflow.validation.ValidationMixin[ValidationMixin]
+              causaliq_workflow.workflow.validation_entries.EntryValidationMixin[EntryValidationMixin]
+              causaliq_workflow.workflow.execution.ExecutionMixin[ExecutionMixin]
+              causaliq_workflow.workflow._base.WorkflowExecutorBase[WorkflowExecutorBase]
+
+                              causaliq_workflow.workflow.matrix.MatrixMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.matrix.MatrixMixin
+                
+
+                causaliq_workflow.workflow.templates.TemplateMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.templates.TemplateMixin
+                
+
+                causaliq_workflow.workflow.patterns.PatternMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.patterns.PatternMixin
+                
+
+                causaliq_workflow.workflow.subworkflow.SubWorkflowMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.subworkflow.SubWorkflowMixin
+                
+
+                causaliq_workflow.workflow.entry_scan.EntryScanMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.entry_scan.EntryScanMixin
+                
+
+                causaliq_workflow.workflow.step_runner.StepRunnerMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.step_runner.StepRunnerMixin
+                
+
+                causaliq_workflow.workflow.step_store.StepStoreMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.step_store.StepStoreMixin
+                
+
+                causaliq_workflow.workflow.validation.ValidationMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.validation.ValidationMixin
+                
+
+                causaliq_workflow.workflow.validation_entries.EntryValidationMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.validation_entries.EntryValidationMixin
+                
+
+                causaliq_workflow.workflow.execution.ExecutionMixin --> causaliq_workflow.workflow.WorkflowExecutor
+                                causaliq_workflow.workflow._base.WorkflowExecutorBase --> causaliq_workflow.workflow.execution.ExecutionMixin
+                
+
+
+
+              click causaliq_workflow.workflow.WorkflowExecutor href "" "causaliq_workflow.workflow.WorkflowExecutor"
+              click causaliq_workflow.workflow.matrix.MatrixMixin href "" "causaliq_workflow.workflow.matrix.MatrixMixin"
+              click causaliq_workflow.workflow.templates.TemplateMixin href "" "causaliq_workflow.workflow.templates.TemplateMixin"
+              click causaliq_workflow.workflow.patterns.PatternMixin href "" "causaliq_workflow.workflow.patterns.PatternMixin"
+              click causaliq_workflow.workflow.subworkflow.SubWorkflowMixin href "" "causaliq_workflow.workflow.subworkflow.SubWorkflowMixin"
+              click causaliq_workflow.workflow.entry_scan.EntryScanMixin href "" "causaliq_workflow.workflow.entry_scan.EntryScanMixin"
+              click causaliq_workflow.workflow.step_runner.StepRunnerMixin href "" "causaliq_workflow.workflow.step_runner.StepRunnerMixin"
+              click causaliq_workflow.workflow.step_store.StepStoreMixin href "" "causaliq_workflow.workflow.step_store.StepStoreMixin"
+              click causaliq_workflow.workflow.validation.ValidationMixin href "" "causaliq_workflow.workflow.validation.ValidationMixin"
+              click causaliq_workflow.workflow.validation_entries.EntryValidationMixin href "" "causaliq_workflow.workflow.validation_entries.EntryValidationMixin"
+              click causaliq_workflow.workflow.execution.ExecutionMixin href "" "causaliq_workflow.workflow.execution.ExecutionMixin"
+              click causaliq_workflow.workflow._base.WorkflowExecutorBase href "" "causaliq_workflow.workflow._base.WorkflowExecutorBase"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_workflow.workflow.WorkflowExecutor');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
 
 
         <p>Parse and execute GitHub Actions-style workflows.</p>
@@ -2803,7 +2927,7 @@ templating.</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
@@ -2824,9 +2948,9 @@ templating.</p>
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">parse_workflow</span><span class="p">(</span>
     <span class="n"><a class="autorefs autorefs-internal" title="workflow_path (causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(workflow_path))" href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(workflow_path)">workflow_path</a></span><span class="p">:</span> <span class="n"><span title="typing.Union">Union</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">],</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(mode))" href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">&quot;dry-run&quot;</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(parameters))" href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(mode))" href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"dry-run"</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(parameters))" href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2856,7 +2980,7 @@ templating.</p>
         </li>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.parse_workflow(parameters)" class="doc doc-heading doc-heading-parameter">              <b><code>parameters</code></b>
-</h5>              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>, default:
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>] | None</code>, default:
                   <code>None</code>
 )
           –
@@ -2871,7 +2995,7 @@ may reference them in its templates before execution</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
+              <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
           –
           <div class="doc-md-description">
             <p>Parsed and validated workflow dictionary</p>
@@ -2905,7 +3029,7 @@ may reference them in its templates before execution</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">expand_matrix</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="matrix (causaliq_workflow.workflow.WorkflowExecutor.expand_matrix(matrix))" href="#causaliq_workflow.workflow.WorkflowExecutor.expand_matrix(matrix)">matrix</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">expand_matrix</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="matrix (causaliq_workflow.workflow.WorkflowExecutor.expand_matrix(matrix))" href="#causaliq_workflow.workflow.WorkflowExecutor.expand_matrix(matrix)">matrix</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2921,7 +3045,7 @@ integer values [0, 1, 2, ..., 24].</p>
     <ul>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.expand_matrix(matrix)" class="doc doc-heading doc-heading-parameter">              <b><code>matrix</code></b>
-</h5>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.List">List</span>[<span title="typing.Any">Any</span>]]</code>)
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="typing.Any">Any</span>]]</code>)
           –
           <div class="doc-md-description">
             <p>Dictionary mapping variable names to lists of values</p>
@@ -2933,7 +3057,7 @@ integer values [0, 1, 2, ..., 24].</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.List">List</span>[<span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>
+              <code><span title="list">list</span>[<span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>
           –
           <div class="doc-md-description">
             <p>List of job configurations with matrix variables expanded</p>
@@ -2968,13 +3092,13 @@ integer values [0, 1, 2, ..., 24].</p>
 
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">execute_workflow</span><span class="p">(</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="workflow (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(workflow))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(workflow)">workflow</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(mode))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">&quot;dry-run&quot;</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="cli_params (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(cli_params))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(cli_params)">cli_params</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="step_logger (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(step_logger))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(step_logger)">step_logger</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="causaliq_workflow.reporting.StepLogger">StepLogger</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="workflow (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(workflow))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(workflow)">workflow</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(mode))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"dry-run"</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="cli_params (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(cli_params))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(cli_params)">cli_params</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="step_logger (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(step_logger))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(step_logger)">step_logger</a></span><span class="p">:</span> <span class="n"><span title="causaliq_workflow.reporting.StepLogger">StepLogger</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n"><a class="autorefs autorefs-internal" title="validate (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(validate))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(validate)">validate</a></span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="source_path (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(source_path))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(source_path)">source_path</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Union">Union</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="source_path (causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(source_path))" href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(source_path)">source_path</a></span><span class="p">:</span> <span class="n"><span title="typing.Union">Union</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2995,7 +3119,7 @@ in each step's 'with' block. Each step can write to its own cache.</p>
     <ul>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(workflow)" class="doc doc-heading doc-heading-parameter">              <b><code>workflow</code></b>
-</h5>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Parsed workflow dictionary</p>
@@ -3013,7 +3137,7 @@ in each step's 'with' block. Each step can write to its own cache.</p>
         </li>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(cli_params)" class="doc doc-heading doc-heading-parameter">              <b><code>cli_params</code></b>
-</h5>              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>, default:
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>] | None</code>, default:
                   <code>None</code>
 )
           –
@@ -3023,7 +3147,7 @@ in each step's 'with' block. Each step can write to its own cache.</p>
         </li>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(step_logger)" class="doc doc-heading doc-heading-parameter">              <b><code>step_logger</code></b>
-</h5>              (<code><span title="typing.Optional">Optional</span>[<span title="causaliq_workflow.reporting.StepLogger">StepLogger</span>]</code>, default:
+</h5>              (<code><span title="causaliq_workflow.reporting.StepLogger">StepLogger</span> | None</code>, default:
                   <code>None</code>
 )
           –
@@ -3048,7 +3172,7 @@ workflow to avoid a redundant pass.</p>
         </li>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.workflow.WorkflowExecutor.execute_workflow(source_path)" class="doc doc-heading doc-heading-parameter">              <b><code>source_path</code></b>
-</h5>              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Union">Union</span>[<span title="str">str</span>, <span title="pathlib.Path">Path</span>]]</code>, default:
+</h5>              (<code><span title="typing.Union">Union</span>[<span title="str">str</span>, <span title="pathlib.Path">Path</span>] | None</code>, default:
                   <code>None</code>
 )
           –
@@ -3064,7 +3188,7 @@ workflow parsed by this executor.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.List">List</span>[<span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>
+              <code><span title="list">list</span>[<span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>
           –
           <div class="doc-md-description">
             <p>List of job results from matrix expansion</p>
@@ -3112,10 +3236,81 @@ workflow parsed by this executor.</p>
 
     <div class="doc doc-contents first">
 
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            WorkflowExecutionError (causaliq_workflow.workflow.WorkflowExecutionError)" href="#causaliq_workflow.workflow.WorkflowExecutionError" id="mermaid-link-causaliq_workflow.workflow.WorkflowExecutionError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_workflow.workflow.WorkflowExecutionError">
+              flowchart TD
+              causaliq_workflow.workflow.WorkflowExecutionError[WorkflowExecutionError]
+
+              
+
+              click causaliq_workflow.workflow.WorkflowExecutionError href "" "causaliq_workflow.workflow.WorkflowExecutionError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_workflow.workflow.WorkflowExecutionError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
 
         <p>Raised when workflow execution fails.</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Raised by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#workflow-engine">Workflow Engine</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_workflow.workflow.WorkflowExecutor">WorkflowExecutor</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.workflow.WorkflowExecutor.execute_workflow">execute_workflow</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.workflow.WorkflowExecutor.expand_matrix">expand_matrix</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.workflow.WorkflowExecutor.parse_workflow">parse_workflow</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -3317,8 +3512,8 @@ would otherwise receive it, so the action's own default applies.</p>
 <td><code>{{dataset}}</code>, <code>{{algorithm}}</code></td>
 </tr>
 <tr>
-<td>AGGREGATE cache</td>
-<td>Keys derived from input caches</td>
+<td>Cache keys</td>
+<td>Keys derived from an input cache</td>
 <td><code>{{network}}</code></td>
 </tr>
 </tbody>
@@ -3359,10 +3554,11 @@ steps:
       dataset: &quot;data/{{reference}}.csv&quot;      # invalid: no value to embed
 </code></pre>
 <h3 id="matrix-variable-usage-requirement">Matrix Variable Usage Requirement</h3>
-<p>All matrix variables must be used in at least one <strong>CREATE pattern</strong> step's
-parameter templates. This ensures each matrix combination produces a distinct
-action invocation and prevents accidental matrix variable definitions that
-have no effect.</p>
+<p>All matrix variables must be used in at least one step's templates. A
+grouping (AGGREGATE) step can template parameters such as weights or
+thresholds as well as selecting entries, so its templates count as uses.
+This ensures each matrix combination produces a distinct action invocation
+and prevents accidental matrix variable definitions that have no effect.</p>
 <pre><code class="language-yaml"># Valid: Both matrix variables are used
 matrix:
   network: [asia, alarm]
@@ -3388,8 +3584,8 @@ steps:
 </code></pre>
 <p><strong>Exceptions:</strong></p>
 <ul>
-<li><strong>AGGREGATE pattern steps</strong> use matrix for grouping entries, not templating.
-  Matrix variables don't need to appear in AGGREGATE step parameters.</li>
+<li><strong>Aggregate steps</strong> use matrix for grouping entries, not templating.
+  Matrix variables don't need to appear in aggregate step parameters.</li>
 </ul>
 <h2 id="aggregation-processing">Aggregation Processing</h2>
 <p>Aggregation mode enables workflow steps to consume entries from multiple cache
@@ -3412,20 +3608,22 @@ aggregate statistics across parameter sweeps.</p>
 
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">AggregationConfig</span><span class="p">(</span>
-    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(input_caches)">input_caches</span></span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
-    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(filter_expr)">filter_expr</span></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(matrix_vars)">matrix_vars</span></span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
+    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(input_caches)">input_caches</span></span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
+    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(filter_expr)">filter_expr</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(matrix_vars)">matrix_vars</span></span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
+    <span class="n"><span title="causaliq_workflow.workflow.AggregationConfig(derive_matrix_vars)">derive_matrix_vars</span></span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
 
-        <p>Configuration for aggregation mode execution.</p>
-<p>Aggregation mode is activated when a workflow step has:
-- An <code>input</code> parameter specifying workflow cache(s)
-- A matrix definition in the workflow</p>
-<p>The matrix variables define the grouping dimensions for aggregation.</p>
+
+        <p>Configuration for matching a step's job against input cache entries.</p>
+<p>A step is given entries when it has an <code>input</code> parameter naming
+workflow cache(s) and either declares a cache-reading pattern (MAP or
+AGGREGATE) or the workflow defines a matrix. The matrix variables
+select the entries for the current job.</p>
 
           
 
@@ -3444,6 +3642,20 @@ aggregate statistics across parameter sweeps.</p>
 <p><span class="doc-section-title">Attributes:</span></p>
     <ul>
         <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            derive_matrix_vars
+
+
+  
+      class-attribute
+      instance-attribute
+   (causaliq_workflow.workflow.AggregationConfig.derive_matrix_vars)" href="#causaliq_workflow.workflow.AggregationConfig.derive_matrix_vars">derive_matrix_vars</a></code></b>
+              (<code><span title="bool">bool</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>True when <code>matrix_vars</code> were derived from the input cache.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
           <b><code><a class="autorefs autorefs-internal" title="            filter_expr
 
 
@@ -3451,7 +3663,7 @@ aggregate statistics across parameter sweeps.</p>
       class-attribute
       instance-attribute
    (causaliq_workflow.workflow.AggregationConfig.filter_expr)" href="#causaliq_workflow.workflow.AggregationConfig.filter_expr">filter_expr</a></code></b>
-              (<code><span title="typing.Optional">Optional</span>[<span title="str">str</span>]</code>)
+              (<code><span title="str">str</span> | None</code>)
           –
           <div class="doc-md-description">
             <p>Optional filter expression to restrict input entries.</p>
@@ -3465,7 +3677,7 @@ aggregate statistics across parameter sweeps.</p>
       class-attribute
       instance-attribute
    (causaliq_workflow.workflow.AggregationConfig.input_caches)" href="#causaliq_workflow.workflow.AggregationConfig.input_caches">input_caches</a></code></b>
-              (<code><span title="typing.List">List</span>[<span title="str">str</span>]</code>)
+              (<code><span title="list">list</span>[<span title="str">str</span>]</code>)
           –
           <div class="doc-md-description">
             <p>List of input workflow cache paths.</p>
@@ -3479,7 +3691,7 @@ aggregate statistics across parameter sweeps.</p>
       class-attribute
       instance-attribute
    (causaliq_workflow.workflow.AggregationConfig.matrix_vars)" href="#causaliq_workflow.workflow.AggregationConfig.matrix_vars">matrix_vars</a></code></b>
-              (<code><span title="typing.List">List</span>[<span title="str">str</span>]</code>)
+              (<code><span title="list">list</span>[<span title="str">str</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Matrix variables defining grouping dimensions.</p>
@@ -3490,13 +3702,42 @@ aggregate statistics across parameter sweeps.</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
 
 
 
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="causaliq_workflow.workflow.AggregationConfig.derive_matrix_vars" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">derive_matrix_vars</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">derive_matrix_vars</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>True when <code>matrix_vars</code> were derived from the input cache.</p>
+<p>Resolving a templated cache path can reveal a different cache, so a
+scan configuration built before template resolution is re-derived
+from the resolved paths before entries are matched.</p>
+
+          
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-attribute">
 
@@ -3512,7 +3753,7 @@ aggregate statistics across parameter sweeps.</p>
   </span>
 
 </h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">filter_expr</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">filter_expr</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3538,7 +3779,7 @@ aggregate statistics across parameter sweeps.</p>
   </span>
 
 </h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">input_caches</span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dataclasses.field">field</span></span><span class="p">(</span><span class="n"><span title="dataclasses.field(default_factory)">default_factory</span></span><span class="o">=</span><span class="n"><span title="list">list</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">input_caches</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dataclasses.field">field</span></span><span class="p">(</span><span class="n"><span title="dataclasses.field(default_factory)">default_factory</span></span><span class="o">=</span><span class="n"><span title="list">list</span></span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3564,7 +3805,7 @@ aggregate statistics across parameter sweeps.</p>
   </span>
 
 </h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">matrix_vars</span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dataclasses.field">field</span></span><span class="p">(</span><span class="n"><span title="dataclasses.field(default_factory)">default_factory</span></span><span class="o">=</span><span class="n"><span title="list">list</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">matrix_vars</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dataclasses.field">field</span></span><span class="p">(</span><span class="n"><span title="dataclasses.field(default_factory)">default_factory</span></span><span class="o">=</span><span class="n"><span title="list">list</span></span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3728,10 +3969,10 @@ results = executor.execute_workflow(workflow, mode=&quot;run&quot;)
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

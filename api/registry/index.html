@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2392,6 +2392,7 @@ as separate packages.</p>
     <div class="doc doc-contents first">
 
 
+
         <p>Registry for discovering and executing workflow actions dynamically.</p>
 <p>Uses import-time introspection to automatically discover actions when
 packages are imported. No configuration needed - just import the package
@@ -2405,7 +2406,7 @@ collisions.</p>
     <ul>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.ActionRegistry._instance">_instance</span></code></b>
-              (<code><span title="typing.Optional">Optional</span>[<a class="autorefs autorefs-internal" title="            ActionRegistry (causaliq_workflow.registry.ActionRegistry)" href="#causaliq_workflow.registry.ActionRegistry">ActionRegistry</a>]</code>)
+              (<code><a class="autorefs autorefs-internal" title="            ActionRegistry (causaliq_workflow.registry.ActionRegistry)" href="#causaliq_workflow.registry.ActionRegistry">ActionRegistry</a> | None</code>)
           –
           <div class="doc-md-description">
             <p>Singleton instance of the ActionRegistry</p>
@@ -2413,7 +2414,7 @@ collisions.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.ActionRegistry._actions">_actions</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Type">Type</span>[<a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>]]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Type">Type</span>[<a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>]]</code>)
           –
           <div class="doc-md-description">
             <p>Dictionary mapping action names to
@@ -2422,7 +2423,7 @@ CausalIQActionProvider classes</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.ActionRegistry._entry_points">_entry_points</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Dictionary of lazy-loadable entry points</p>
@@ -2430,7 +2431,7 @@ CausalIQActionProvider classes</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.ActionRegistry._discovery_errors">_discovery_errors</span></code></b>
-              (<code><span title="typing.List">List</span>[<span title="str">str</span>]</code>)
+              (<code><span title="list">list</span>[<span title="str">str</span>]</code>)
           –
           <div class="doc-md-description">
             <p>List of errors encountered during action discovery</p>
@@ -2502,7 +2503,7 @@ _discovery_errors: List to collect any discovery errors</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
@@ -2521,7 +2522,7 @@ _discovery_errors: List to collect any discovery errors</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get_available_actions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a></span><span class="p">]]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get_available_actions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2535,7 +2536,7 @@ get all available action names including lazy-loadable ones.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Type">Type</span>[<a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>]]</code>
+              <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Type">Type</span>[<a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="../actions/#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>]]</code>
           –
           <div class="doc-md-description">
             <p>Dictionary mapping action names to CausalIQActionProvider classes</p>
@@ -2662,13 +2663,13 @@ get all available action names including lazy-loadable ones.</p>
 
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">execute_action</span><span class="p">(</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="name (causaliq_workflow.registry.ActionRegistry.execute_action(name))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(name)">name</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="inputs (causaliq_workflow.registry.ActionRegistry.execute_action(inputs))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(inputs)">inputs</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="context (causaliq_workflow.registry.ActionRegistry.execute_action(context))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(context)">context</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            WorkflowContext
+    <span class="n"><a class="autorefs autorefs-internal" title="name (causaliq_workflow.registry.ActionRegistry.execute_action(name))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(name)">name</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="inputs (causaliq_workflow.registry.ActionRegistry.execute_action(inputs))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(inputs)">inputs</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="context (causaliq_workflow.registry.ActionRegistry.execute_action(context))" href="#causaliq_workflow.registry.ActionRegistry.execute_action(context)">context</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            WorkflowContext
 
 
   
       dataclass
    (causaliq_workflow.registry.WorkflowContext)" href="#causaliq_workflow.registry.WorkflowContext">WorkflowContext</a></span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2690,7 +2691,7 @@ to the provider's run() method along with the remaining parameters.</p>
         </li>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.registry.ActionRegistry.execute_action(inputs)" class="doc doc-heading doc-heading-parameter">              <b><code>inputs</code></b>
-</h5>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Action parameters including 'action' key</p>
@@ -2715,7 +2716,7 @@ to the provider's run() method along with the remaining parameters.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
+              <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
           –
           <div class="doc-md-description">
             <p>Action outputs dictionary with structure:
@@ -2752,7 +2753,7 @@ to the provider's run() method along with the remaining parameters.</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_workflow_actions</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="workflow (causaliq_workflow.registry.ActionRegistry.validate_workflow_actions(workflow))" href="#causaliq_workflow.registry.ActionRegistry.validate_workflow_actions(workflow)">workflow</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_workflow_actions</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="workflow (causaliq_workflow.registry.ActionRegistry.validate_workflow_actions(workflow))" href="#causaliq_workflow.registry.ActionRegistry.validate_workflow_actions(workflow)">workflow</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2764,7 +2765,7 @@ to the provider's run() method along with the remaining parameters.</p>
     <ul>
         <li class="doc-section-item field-body">
 <h5 id="causaliq_workflow.registry.ActionRegistry.validate_workflow_actions(workflow)" class="doc doc-heading doc-heading-parameter">              <b><code>workflow</code></b>
-</h5>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+</h5>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Parsed workflow dictionary</p>
@@ -2776,7 +2777,7 @@ to the provider's run() method along with the remaining parameters.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.List">List</span>[<span title="str">str</span>]</code>
+              <code><span title="list">list</span>[<span title="str">str</span>]</code>
           –
           <div class="doc-md-description">
             <p>List of validation errors (empty if valid)</p>
@@ -2813,15 +2814,16 @@ to the provider's run() method along with the remaining parameters.</p>
 </h3>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">WorkflowContext</span><span class="p">(</span>
     <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(mode)">mode</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
-    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(matrix)">matrix</span></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span>
-    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(matrix_values)">matrix_values</span></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dict">dict</span></span><span class="p">(),</span>
-    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(cache)">cache</span></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            WorkflowCache (causaliq_workflow.cache.WorkflowCache)" href="../cache/#causaliq_workflow.cache.WorkflowCache">WorkflowCache</a></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(matrix)">matrix</span></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span>
+    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(matrix_values)">matrix_values</span></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="dict">dict</span></span><span class="p">(),</span>
+    <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(cache)">cache</span></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            WorkflowCache (causaliq_workflow.cache.WorkflowCache)" href="../cache/#causaliq_workflow.cache.WorkflowCache">WorkflowCache</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(job_index)">job_index</span></span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n"><span title="causaliq_workflow.registry.WorkflowContext(total_jobs)">total_jobs</span></span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
+
 
 
         <p>Workflow context for action execution optimisation.</p>
@@ -2842,7 +2844,7 @@ meta-information.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.WorkflowContext.matrix">matrix</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.List">List</span>[<span title="typing.Any">Any</span>]]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="typing.Any">Any</span>]]</code>)
           –
           <div class="doc-md-description">
             <p>Complete matrix definition for cross-job optimisation</p>
@@ -2850,7 +2852,7 @@ meta-information.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.WorkflowContext.matrix_values">matrix_values</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Current job's specific matrix variable values</p>
@@ -2858,7 +2860,7 @@ meta-information.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_workflow.registry.WorkflowContext.cache">cache</span></code></b>
-              (<code><span title="typing.Optional">Optional</span>[<a class="autorefs autorefs-internal" title="            WorkflowCache (causaliq_workflow.cache.WorkflowCache)" href="../cache/#causaliq_workflow.cache.WorkflowCache">WorkflowCache</a>]</code>)
+              (<code><a class="autorefs autorefs-internal" title="            WorkflowCache (causaliq_workflow.cache.WorkflowCache)" href="../cache/#causaliq_workflow.cache.WorkflowCache">WorkflowCache</a> | None</code>)
           –
           <div class="doc-md-description">
             <p>Optional WorkflowCache for storing step results</p>
@@ -2885,6 +2887,34 @@ meta-information.</p>
           
 
 
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Used by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#action-registry">Action Registry</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_workflow.registry.ActionRegistry">ActionRegistry</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.registry.ActionRegistry.execute_action">execute_action</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
 
 
 
@@ -2898,7 +2928,10 @@ meta-information.</p>
 
 
 
-  <div class="doc doc-children">
+
+
+
+<div class="doc doc-children">
 
 
 
@@ -2996,6 +3029,29 @@ len(context.matrix_key)
 
     <div class="doc doc-contents first">
 
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            ActionRegistryError (causaliq_workflow.registry.ActionRegistryError)" href="#causaliq_workflow.registry.ActionRegistryError" id="mermaid-link-causaliq_workflow.registry.ActionRegistryError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_workflow.registry.ActionRegistryError">
+              flowchart TD
+              causaliq_workflow.registry.ActionRegistryError[ActionRegistryError]
+
+              
+
+              click causaliq_workflow.registry.ActionRegistryError href "" "causaliq_workflow.registry.ActionRegistryError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_workflow.registry.ActionRegistryError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
 
         <p>Raised when action registry operations fail.</p>
 <p>This exception is raised when:
@@ -3005,6 +3061,48 @@ len(context.matrix_key)
 - Other registry-related errors occur</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Raised by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#action-registry">Action Registry</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_workflow.registry.ActionRegistry">ActionRegistry</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.registry.ActionRegistry.execute_action">execute_action</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_workflow.registry.ActionRegistry.get_action_class">get_action_class</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -3196,10 +3294,10 @@ while avoiding circular import issues.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

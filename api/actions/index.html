@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2663,6 +2663,29 @@ and result handling.</p>
 
     <div class="doc doc-contents first">
 
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            CausalIQActionProvider (causaliq_core.CausalIQActionProvider)" href="#causaliq_core.CausalIQActionProvider" id="mermaid-link-causaliq_core.CausalIQActionProvider"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_core.CausalIQActionProvider">
+              flowchart TD
+              causaliq_core.CausalIQActionProvider[CausalIQActionProvider]
+
+              
+
+              click causaliq_core.CausalIQActionProvider href "" "causaliq_core.CausalIQActionProvider"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_core.CausalIQActionProvider');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
 
         <p>Base class for action providers that expose multiple workflow actions.</p>
 <p>Action providers group related actions together. Each provider must
@@ -2671,10 +2694,13 @@ The 'action' input parameter selects which action to execute.</p>
 <p>Providers can also declare supported_types for compress/decompress
 operations. Workflow uses these to build a registry of which provider
 handles compression for each data type.</p>
-<p>Action patterns define how actions interact with workflow caches:
-- CREATE: Writes new entries (output + matrix required, input
-          prohibited)
-- AGGREGATE: Combines entries (input + output + matrix required)</p>
+<p>Action patterns declare how an action maps workflow cache entries:
+- PRODUCE: Writes new entries (output + matrix required, input
+           prohibited)
+- MAP: Maps one input entry to one output entry (input + output
+       required, matrix taken from the input cache)
+- AGGREGATE: Groups input entries (input + output + grouping matrix
+             required)</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -2721,7 +2747,7 @@ handles compression for each data type.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_core.CausalIQActionProvider.action_patterns">action_patterns</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="causaliq_core.action.spec.ActionPattern">ActionPattern</span>]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="causaliq_core.action.spec.ActionPattern">ActionPattern</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Mapping of action names to their execution patterns.</p>
@@ -2737,7 +2763,7 @@ handles compression for each data type.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_core.CausalIQActionProvider.inputs">inputs</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <a class="autorefs autorefs-internal" title="            ActionInput
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <a class="autorefs autorefs-internal" title="            ActionInput
 
 
   
@@ -2750,7 +2776,7 @@ handles compression for each data type.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_core.CausalIQActionProvider.outputs">outputs</span></code></b>
-              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="str">str</span>]</code>)
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="str">str</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Output name to description mapping.</p>
@@ -2759,6 +2785,48 @@ handles compression for each data type.</p>
     </ul>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Returned by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../registry/#action-registry">Action Registry</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../registry/#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../registry/#causaliq_workflow.registry.ActionRegistry">ActionRegistry</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../registry/#causaliq_workflow.registry.ActionRegistry.get_action_class">get_action_class</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../registry/#causaliq_workflow.registry.ActionRegistry.get_available_actions">get_available_actions</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -2814,7 +2882,7 @@ handles compression for each data type.</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
@@ -3050,10 +3118,10 @@ supported_types).</p>
 </h5>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">run</span><span class="p">(</span>
     <span class="n"><a class="autorefs autorefs-internal" title="action (causaliq_core.CausalIQActionProvider.run(action))" href="#causaliq_core.CausalIQActionProvider.run(action)">action</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_core.CausalIQActionProvider.run(parameters))" href="#causaliq_core.CausalIQActionProvider.run(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_core.CausalIQActionProvider.run(mode))" href="#causaliq_core.CausalIQActionProvider.run(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">&quot;dry-run&quot;</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="context (causaliq_core.CausalIQActionProvider.run(context))" href="#causaliq_core.CausalIQActionProvider.run(context)">context</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n"><a class="autorefs autorefs-internal" title="logger (causaliq_core.CausalIQActionProvider.run(logger))" href="#causaliq_core.CausalIQActionProvider.run(logger)">logger</a></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_core.CausalIQActionProvider.run(parameters))" href="#causaliq_core.CausalIQActionProvider.run(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="mode (causaliq_core.CausalIQActionProvider.run(mode))" href="#causaliq_core.CausalIQActionProvider.run(mode)">mode</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"dry-run"</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="context (causaliq_core.CausalIQActionProvider.run(context))" href="#causaliq_core.CausalIQActionProvider.run(context)">context</a></span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><a class="autorefs autorefs-internal" title="logger (causaliq_core.CausalIQActionProvider.run(logger))" href="#causaliq_core.CausalIQActionProvider.run(logger)">logger</a></span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="causaliq_core.action.provider.ActionResult">ActionResult</span></span>
 </code></pre></div>
 
@@ -3083,7 +3151,7 @@ supported_actions)</p>
         </li>
         <li class="doc-section-item field-body">
 <h6 id="causaliq_core.CausalIQActionProvider.run(parameters)" class="doc doc-heading doc-heading-parameter">              <b><code>parameters</code></b>
-</h6>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+</h6>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Dictionary of parameter values for the action</p>
@@ -3101,7 +3169,7 @@ supported_actions)</p>
         </li>
         <li class="doc-section-item field-body">
 <h6 id="causaliq_core.CausalIQActionProvider.run(context)" class="doc doc-heading doc-heading-parameter">              <b><code>context</code></b>
-</h6>              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Any">Any</span>]</code>, default:
+</h6>              (<code><span title="typing.Any">Any</span> | None</code>, default:
                   <code>None</code>
 )
           –
@@ -3111,7 +3179,7 @@ supported_actions)</p>
         </li>
         <li class="doc-section-item field-body">
 <h6 id="causaliq_core.CausalIQActionProvider.run(logger)" class="doc doc-heading doc-heading-parameter">              <b><code>logger</code></b>
-</h6>              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Any">Any</span>]</code>, default:
+</h6>              (<code><span title="typing.Any">Any</span> | None</code>, default:
                   <code>None</code>
 )
           –
@@ -3196,7 +3264,7 @@ supported_actions)</p>
 
 
 </h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_parameters</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="action (causaliq_core.CausalIQActionProvider.validate_parameters(action))" href="#causaliq_core.CausalIQActionProvider.validate_parameters(action)">action</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_core.CausalIQActionProvider.validate_parameters(parameters))" href="#causaliq_core.CausalIQActionProvider.validate_parameters(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="typing.Dict">Dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_parameters</span><span class="p">(</span><span class="n"><a class="autorefs autorefs-internal" title="action (causaliq_core.CausalIQActionProvider.validate_parameters(action))" href="#causaliq_core.CausalIQActionProvider.validate_parameters(action)">action</a></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="parameters (causaliq_core.CausalIQActionProvider.validate_parameters(parameters))" href="#causaliq_core.CausalIQActionProvider.validate_parameters(parameters)">parameters</a></span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3221,7 +3289,7 @@ validation errors are caught early (during workflow parsing).</p>
         </li>
         <li class="doc-section-item field-body">
 <h6 id="causaliq_core.CausalIQActionProvider.validate_parameters(parameters)" class="doc doc-heading doc-heading-parameter">              <b><code>parameters</code></b>
-</h6>              (<code><span title="typing.Dict">Dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
+</h6>              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>)
           –
           <div class="doc-md-description">
             <p>Dictionary of parameter values to validate.</p>
@@ -3275,12 +3343,13 @@ parameters are invalid.</p>
     <span class="n"><span title="causaliq_core.ActionInput(description)">description</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
     <span class="n"><span title="causaliq_core.ActionInput(required)">required</span></span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n"><span title="causaliq_core.ActionInput(default)">default</span></span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">=</span> <span class="n"><span title="causaliq_core.action.spec.NO_DEFAULT">NO_DEFAULT</span></span><span class="p">,</span>
-    <span class="n"><span title="causaliq_core.ActionInput(type_hint)">type_hint</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">&quot;Any&quot;</span><span class="p">,</span>
-    <span class="n"><span title="causaliq_core.ActionInput(choices)">choices</span></span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n"><span title="causaliq_core.ActionInput(type_hint)">type_hint</span></span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"Any"</span><span class="p">,</span>
+    <span class="n"><span title="causaliq_core.ActionInput(choices)">choices</span></span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
+
 
 
         <p>Define action input specification.</p>
@@ -3337,7 +3406,7 @@ are declared. <code>None</code> is never a valid default.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="causaliq_core.ActionInput.choices">choices</span></code></b>
-              (<code><span title="typing.Optional">Optional</span>[<span title="typing.Tuple">Tuple</span>[<span title="typing.Any">Any</span>, ...]]</code>)
+              (<code><span title="tuple">tuple</span>[<span title="typing.Any">Any</span>, ...] | None</code>)
           –
           <div class="doc-md-description">
             <p>Closed set of values the parameter may take, or <code>None</code>
@@ -3364,7 +3433,7 @@ element may take, in addition to any scalar "off" token.</p>
 
 
 
-  <div class="doc doc-children">
+<div class="doc doc-children">
 
 
 
@@ -3398,10 +3467,68 @@ element may take, in addition to any scalar "off" token.</p>
 
     <div class="doc doc-contents first">
 
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            ActionExecutionError (causaliq_core.ActionExecutionError)" href="#causaliq_core.ActionExecutionError" id="mermaid-link-causaliq_core.ActionExecutionError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_core.ActionExecutionError">
+              flowchart TD
+              causaliq_core.ActionExecutionError[ActionExecutionError]
+
+              
+
+              click causaliq_core.ActionExecutionError href "" "causaliq_core.ActionExecutionError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_core.ActionExecutionError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
 
         <p>Raised when action execution fails.</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Raised by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#action-framework">Action Framework</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_corecausaliqactionprovider">causaliq_core.CausalIQActionProvider</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_core.CausalIQActionProvider.run">run</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -3433,10 +3560,85 @@ element may take, in addition to any scalar "off" token.</p>
 
     <div class="doc doc-contents first">
 
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            ActionValidationError (causaliq_core.ActionValidationError)" href="#causaliq_core.ActionValidationError" id="mermaid-link-causaliq_core.ActionValidationError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-causaliq_core.ActionValidationError">
+              flowchart TD
+              causaliq_core.ActionValidationError[ActionValidationError]
+
+              
+
+              click causaliq_core.ActionValidationError href "" "causaliq_core.ActionValidationError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-causaliq_core.ActionValidationError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
 
         <p>Raised when action input validation fails.</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Raised by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API Reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#action-framework">Action Framework</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#core-classes">Core Classes</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_corecausaliqactionprovider">causaliq_core.CausalIQActionProvider</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="#causaliq_core.CausalIQActionProvider">CausalIQActionProvider</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_core.CausalIQActionProvider.__init_subclass__">__init_subclass__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_core.CausalIQActionProvider.run">run</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="#causaliq_core.CausalIQActionProvider.validate_parameters">validate_parameters</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -3510,10 +3712,10 @@ class MyStructureLearnerAction(CausalIQActionProvider):
     def run(
         self,
         action: str,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         mode: str = &quot;dry-run&quot;,
-        context: Optional[Any] = None,
-        logger: Optional[Any] = None,
+        context: Any | None = None,
+        logger: Any | None = None,
     ) -&gt; ActionResult:
         &quot;&quot;&quot;Execute the structure learning algorithm.
 
@@ -3711,10 +3913,10 @@ def test_my_action_dry_run() -&gt; None:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

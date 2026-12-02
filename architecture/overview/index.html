@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2752,7 +2752,7 @@ Thus, they provide the mechanism for workflow actions to provide their output as
 <li><code>serialise(data_type, data)</code> which converts internal data objects to open-standard format strings such as GraphML.</li>
 <li><code>deserialise(data_type, content)</code> which converts open-standard format strings back to internal data objects.</li>
 </ul>
-<p>The <code>causaliq-workflow</code> CLI provides an <code>export-cache</code> command which exports the whole contents of a workflow cache to a directory structure of standard-format files which are human-readable and processable by third party tools. It is this open-standards export of the workflow cache that would be stored on Zenodo for example. Similarly, an <code>import-cache</code> command provides the capability to convert these open-standard format files back into workflow caches, ready to participate in CausalIQ workflows.</p>
+<p>The <code>causaliq-workflow</code> CLI provides an <code>export-cache</code> command which exports the whole contents of a workflow cache to a directory structure of standard-format files which are human-readable and processable by third party tools. It is this open-standards export of the workflow cache that would be stored on Zenodo for example. Similarly, an <code>import-cache</code> command provides the capability to convert these open-standard format files back into workflow caches, ready to participate in CausalIQ workflows. A <code>describe-cache</code> command reports a cache's object type, entry and object counts and matrix coverage without exporting it, so a partitioned cache can be inspected before it is aggregated.</p>
 <p>Importantly, the <code>serialise</code> and <code>deserialise</code> methods work with string content rather than files, which provides the means by which ActionProviders can read workflow cache entries <em>without understanding the compressed internal format of the entry cache</em>. Third-parties writing actions therefore need only be able to process standards-based formats as inputs, and need not, for example, use any CausalIQ code, as long as they implement the BaseActionProvider interface.</p>
 <p>The <code>causaliq-workflow</code> package itself is responsible for:</p>
 <ul>
@@ -2912,16 +2912,23 @@ public API and import paths unchanged.</p>
 <li><code>workflow/matrix.py</code> — matrix expansion, derivation and value matching.</li>
 <li><code>workflow/templates.py</code> — template variable extraction, resolution and
   step-name expansion.</li>
-<li><code>workflow/patterns.py</code> — step pattern (CREATE and AGGREGATE) detection.</li>
-<li><code>workflow/filters.py</code> — shared reporting view construction for filter
-  evaluation.</li>
+<li><code>workflow/patterns.py</code> — step pattern (produce, map and aggregate)
+  detection.</li>
+<li><code>workflow/filters.py</code> — filter literal rewriting before validation.</li>
 <li><code>workflow/provenance.py</code> — provenance collection for cache entries.</li>
-<li><code>workflow/aggregation.py</code> — AGGREGATE pattern configuration and input
+<li><code>workflow/entry_scan.py</code> — input cache-entry scan configuration and
   scanning (<code>AggregationConfig</code>).</li>
 <li><code>workflow/validation.py</code> — workflow and action configuration validation.</li>
 <li><code>workflow/validation_entries.py</code> — per-entry validation for the execution
   pass.</li>
-<li><code>workflow/execution.py</code> — workflow parsing and job execution entry points.</li>
+<li><code>workflow/job_state.py</code> — per-job execution state shared by the execution
+  mixins.</li>
+<li><code>workflow/execution.py</code> — workflow parsing, execution entry points and the
+  job loop.</li>
+<li><code>workflow/step_runner.py</code> — running one step: action calls, conservative
+  skips, entry-scan wiring and dry-run previews.</li>
+<li><code>workflow/step_store.py</code> — storing step results and failures, and logging
+  step completion.</li>
 <li><code>workflow/executor.py</code> — composes the mixins into <code>WorkflowExecutor</code>.</li>
 </ul>
 <p>The command-line interface was reduced in the same way: result reporting now
@@ -3024,10 +3031,10 @@ which continues to expose <code>cli</code>, <code>main</code> and <code>_report_
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer", "search.highlight", "search.share", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
