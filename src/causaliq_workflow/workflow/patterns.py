@@ -210,22 +210,13 @@ class PatternMixin(WorkflowExecutorBase):
         if self._get_step_action_pattern(step) != ActionPattern.MAP:
             return None
 
-        schemas: Set[FrozenSet[str]] = set()
-        compared: list[tuple[str, str]] = []
-        for cache_path in agg_config.input_caches:
-            keys = _cache_matrix_keys(str(cache_path))
-            if not keys:
-                continue
-            schemas.add(frozenset(keys))
-            compared.append((str(cache_path), ", ".join(sorted(keys))))
-        if len(schemas) <= 1:
+        mismatch = _describe_cache_key_mismatch(agg_config.input_caches)
+        if mismatch is None:
             return None
-
-        found = "; ".join(f"[{keys}] in '{path}'" for path, keys in compared)
         return (
             f"Step '{step_name}': this action maps one input entry to one "
             f"output entry, so its input caches must use the same matrix "
-            f"keys; found {found}"
+            f"keys; found {mismatch}"
         )
 
     def _has_cache_input(self, step_inputs: dict[str, Any]) -> bool:
@@ -247,3 +238,29 @@ class PatternMixin(WorkflowExecutorBase):
             else (list(input_param) if input_param else [])
         )
         return any(str(p).lower().endswith(".db") for p in inputs)
+
+
+def _describe_cache_key_mismatch(input_caches: list[str]) -> str | None:
+    """Return the matrix keys of each cache, or None when they agree.
+
+    A cache whose entries carry no matrix keys is skipped, so a cache an
+    earlier step has not written yet never forces a mismatch.
+
+    Args:
+        input_caches: Workflow cache paths to compare.
+
+    Returns:
+        One ``[keys] in 'path'`` fragment per compared cache, joined for
+        the error message, or None when every cache uses the same keys.
+    """
+    schemas: Set[FrozenSet[str]] = set()
+    compared: list[tuple[str, str]] = []
+    for cache_path in input_caches:
+        keys = _cache_matrix_keys(str(cache_path))
+        if not keys:
+            continue
+        schemas.add(frozenset(keys))
+        compared.append((str(cache_path), ", ".join(sorted(keys))))
+    if len(schemas) <= 1:
+        return None
+    return "; ".join(f"[{keys}] in '{path}'" for path, keys in compared)

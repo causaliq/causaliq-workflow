@@ -5,7 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
 ## [Unreleased]
+
+### Fixed
+
+- **Documentation build** - the `docs` extra pins `mkdocstrings==1.0.8` and
+  `mkdocstrings-python==2.0.11` for Python 3.11 and later. `mkdocstrings`
+  0.30.1 failed to render any page because `pymdown-extensions`, which
+  `mkdocs-material` pulls in, now requires the Markdown instance in the
+  highlighter.
+
+## [0.6.0] Parameterised sub-workflows - 2026-12-02
 
 ### Added
 
@@ -162,7 +173,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 
-- Requires causaliq-core >= 0.8.0.dev7 (for the shared metadata envelope)
+- Requires causaliq-core >= 0.8.0
 
 ## [0.5.0] Multi-step Workflows - 2026-04-10
 
