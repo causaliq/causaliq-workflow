@@ -39,8 +39,20 @@ class WorkflowExecutor(
     templating.
     """
 
-    def __init__(self) -> None:
-        """Initialize workflow executor with action registry."""
+    def __init__(self, threads: int = 1) -> None:
+        """Initialise workflow executor with action registry.
+
+        Args:
+            threads: Number of matrix jobs one workflow step may run in
+                parallel. One runs the jobs in sequence.
+
+        Raises:
+            ValueError: If threads is not a positive integer.
+        """
+        valid = isinstance(threads, int) and not isinstance(threads, bool)
+        if not valid or threads < 1:
+            raise ValueError("threads must be a positive integer")
+        self.threads = threads
         self.action_registry = ActionRegistry()
         self._scan_index: dict[str, list[dict[str, Any]]] = {}
         self._environment: dict[str, Any] | None = None

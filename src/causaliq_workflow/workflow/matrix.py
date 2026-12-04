@@ -239,11 +239,15 @@ def _cache_entry_exists(
     from pathlib import Path
 
     from causaliq_workflow.cache import WorkflowCache
+    from causaliq_workflow.workflow.parallel import cache_write_lock
 
     if not is_cache_output or not Path(output_path).exists():
         return False
-    with WorkflowCache(output_path) as cache:
-        return cache.exists(matrix_values)
+    # Opening a cache initialises its schema, so the check waits for any
+    # write of the same file rather than opening it alongside one.
+    with cache_write_lock(str(output_path)):
+        with WorkflowCache(output_path) as cache:
+            return cache.exists(matrix_values)
 
 
 def _has_cache_output(step: dict[str, Any]) -> bool:

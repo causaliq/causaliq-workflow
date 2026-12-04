@@ -41,6 +41,8 @@ class WorkflowExecutorBase:  # pragma: no cover
 
     _source_path: Path | None
 
+    threads: int
+
     def _invalidate_scan_index(self, cache: Any) -> None:
         """Drop the memoised scan index for a cache that was written."""
         raise NotImplementedError

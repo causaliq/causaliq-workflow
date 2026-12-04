@@ -16,6 +16,7 @@ from causaliq_workflow.workflow.matrix import (
     _cache_entry_exists,
     _has_db_input,
 )
+from causaliq_workflow.workflow.parallel import cache_write_lock
 from causaliq_workflow.workflow.provenance import execute_with_provenance
 
 
@@ -238,7 +239,13 @@ class StepRunnerMixin(WorkflowExecutorBase):
         from causaliq_workflow.cache import WorkflowCache
 
         step_cache = WorkflowCache(output_path)
-        step_cache.open()
+        # Opening a cache creates its schema and moves a new file into
+        # write-ahead logging, both of which need the file exclusively.
+        # Two workers opening the same new cache at once would therefore
+        # see 'database is locked', so the open shares the write lock:
+        # the action that follows still runs outside it.
+        with cache_write_lock(str(output_path)):
+            step_cache.open()
         state.context.cache = step_cache
 
         if state.context.mode == "force" or not step_cache.exists(

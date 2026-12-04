@@ -5,11 +5,14 @@ completion log line, so the execution and step-runner mixins stay within
 the module and method limits.
 """
 
-from typing import TYPE_CHECKING, Any
+from contextlib import contextmanager
+from threading import Lock
+from typing import TYPE_CHECKING, Any, Iterator
 
 from causaliq_workflow.reporting import format_elapsed
 from causaliq_workflow.workflow._base import WorkflowExecutorBase
 from causaliq_workflow.workflow.job_state import _JobState
+from causaliq_workflow.workflow.parallel import cache_write_lock
 from causaliq_workflow.workflow.provenance import (
     build_result_metadata,
     collect_environment,
@@ -18,16 +21,20 @@ from causaliq_workflow.workflow.provenance import (
 if TYPE_CHECKING:  # pragma: no cover
     from causaliq_workflow.cache import WorkflowCache
 
+_ENVIRONMENT_LOCK = Lock()
+"""Serialises the run environment collection shared by all executors."""
+
 
 class StepStoreMixin(WorkflowExecutorBase):
     """Storing step results and failures for WorkflowExecutor."""
 
     def _get_environment(self) -> dict[str, Any] | None:
         """Return the run environment, collecting it at most once."""
-        if not getattr(self, "_environment_ready", False):
-            self._environment = collect_environment()
-            self._environment_ready = True
-        return self._environment
+        with _ENVIRONMENT_LOCK:
+            if not getattr(self, "_environment_ready", False):
+                self._environment = collect_environment()
+                self._environment_ready = True
+            return self._environment
 
     def _store_step_result(
         self,
@@ -56,7 +63,7 @@ class StepStoreMixin(WorkflowExecutorBase):
         if not successful:
             return
 
-        self._store_action_result(state, step_result, provenance)
+        self._store_action_result(state, cache, step_result, provenance)
 
     def _store_failure(
         self,
@@ -72,16 +79,18 @@ class StepStoreMixin(WorkflowExecutorBase):
         unpinned for the next successful write to declare the type.
         """
         metadata = build_result_metadata(provenance, step_result)
-        cache.put_failure(
-            state.context.matrix_values,
-            metadata,
-            matrix_key_order=list(state.context.matrix.keys()),
-        )
+        with _open_writer(cache) as writer:
+            writer.put_failure(
+                state.context.matrix_values,
+                metadata,
+                matrix_key_order=list(state.context.matrix.keys()),
+            )
         self._invalidate_scan_index(cache)
 
     def _store_action_result(
         self,
         state: _JobState,
+        cache: "WorkflowCache",
         step_result: dict[str, Any],
         provenance: dict[str, Any],
     ) -> None:
@@ -89,14 +98,15 @@ class StepStoreMixin(WorkflowExecutorBase):
         from causaliq_workflow.cache import store_action_result
 
         metadata = build_result_metadata(provenance, step_result)
-        store_action_result(
-            cache=state.context.cache,
-            context=state.context,
-            metadata=metadata,
-            objects=step_result.get("objects", []),
-            matrix_key_order=list(state.context.matrix.keys()),
-        )
-        self._invalidate_scan_index(state.context.cache)
+        with _open_writer(cache) as writer:
+            store_action_result(
+                cache=writer,
+                context=state.context,
+                metadata=metadata,
+                objects=step_result.get("objects", []),
+                matrix_key_order=list(state.context.matrix.keys()),
+            )
+        self._invalidate_scan_index(cache)
 
     def _log_step_completion(
         self,
@@ -129,3 +139,28 @@ def _completion_status(state: _JobState, step_result: dict[str, Any]) -> str:
     if status == "skipped":
         return "SKIPPED"
     return "FAILED"
+
+
+@contextmanager
+def _open_writer(cache: "WorkflowCache") -> Iterator["WorkflowCache"]:
+    """Open a fresh connection for one cache write, under its write lock.
+
+    A connection opened before a long-running action holds a token
+    dictionary and a copy of the reserved configuration entry taken at
+    that moment. Two jobs writing the same cache would then each try to
+    create the same token, which the dictionary rejects as a duplicate,
+    and would each rewrite the configuration from their own read. Writing
+    through a connection opened under the cache's lock closes both
+    windows, while the action itself still runs outside it.
+
+    Args:
+        cache: Open cache the step writes to, used for its path.
+
+    Yields:
+        A newly opened cache connection for the write.
+    """
+    from causaliq_workflow.cache import WorkflowCache
+
+    with cache_write_lock(cache.db_path):
+        with WorkflowCache(cache.db_path) as writer:
+            yield writer
