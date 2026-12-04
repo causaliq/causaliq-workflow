@@ -6,8 +6,9 @@ cache writes in :mod:`causaliq_workflow.workflow.step_store`; the state they
 share is declared in :mod:`causaliq_workflow.workflow.job_state`.
 """
 
+from functools import partial
 from pathlib import Path
-from typing import Any, Union
+from typing import Any, Callable, Union
 
 from causaliq_workflow.registry import WorkflowContext
 from causaliq_workflow.reporting import StepLogger
@@ -18,6 +19,8 @@ from causaliq_workflow.workflow.filters import relax_step_filter_literals
 from causaliq_workflow.workflow.frames import WorkflowFrame, root_frames
 from causaliq_workflow.workflow.job_state import _JobState
 from causaliq_workflow.workflow.matrix import _bind_parameters
+from causaliq_workflow.workflow.parallel import run_tasks
+from causaliq_workflow.workflow.step_log import StepLogHub
 
 
 class ExecutionMixin(WorkflowExecutorBase):
@@ -160,36 +163,77 @@ class ExecutionMixin(WorkflowExecutorBase):
         frames: tuple[WorkflowFrame, ...] = (),
         depth: int = 0,
     ) -> list[dict[str, Any]]:
-        """Execute every matrix job and collect the results."""
-        # Derive matrix from explicit definition or from input caches
+        """Execute the workflow step by step, fanning out within a step.
+
+        Every matrix job runs the workflow's steps in order, and the jobs
+        of one step are shared between the available workers, so a whole
+        step finishes across the matrix before the next step starts.
+        Results keep matrix order whatever order the jobs finish in.
+
+        Args:
+            workflow: Base workflow configuration
+            mode: Execution mode ('dry-run', 'run', 'force')
+            cli_params: CLI parameters
+            step_logger: Optional function to log step execution
+            frames: Call stack leading to this workflow
+            depth: Workflow nesting depth (0 for the top-level workflow)
+
+        Returns:
+            One result per matrix job, in matrix order
+        """
         matrix = self._derive_workflow_matrix(workflow, cli_params)
         jobs = self.expand_matrix(matrix)
-        total_jobs = len(jobs)
-        results = []
-
-        for job_index, job in enumerate(jobs):
-            # Create workflow context (cache set per-step)
-            context = WorkflowContext(
-                mode=mode,
-                matrix=matrix,
-                matrix_values=job,
-                cache=None,
-                job_index=job_index,
-                total_jobs=total_jobs,
+        states = [
+            _make_state(
+                workflow,
+                job,
+                _job_context(mode, matrix, job, index, len(jobs)),
+                cli_params,
+                step_logger,
+                frames,
+                depth,
             )
-            results.append(
-                self._execute_job(
-                    workflow,
-                    job,
-                    context,
-                    cli_params,
-                    step_logger,
-                    frames,
-                    depth=depth,
-                )
-            )
+            for index, job in enumerate(jobs)
+        ]
 
-        return results
+        for step in workflow.get("steps", []):
+            threads = self._step_threads(mode, len(states))
+            hub = _log_hub(step_logger, threads)
+            tasks = [self._step_task(state, step, hub) for state in states]
+            run_tasks(tasks, threads)
+
+        return [_job_result(state) for state in states]
+
+    def _step_threads(self, mode: str, job_count: int) -> int:
+        """Return how many workers one step may use.
+
+        A dry run previews every job in order so its output stays
+        predictable, and a step with a single job has nothing to share.
+        """
+        if mode == "dry-run" or job_count <= 1:
+            return 1
+        return self.threads
+
+    def _step_task(
+        self, state: _JobState, step: dict[str, Any], hub: StepLogHub | None
+    ) -> Callable[[], None]:
+        """Return the callable that runs one step for one job."""
+        if hub is None:
+            return partial(self._run_step, state, step)
+        return partial(self._run_grouped_step, state, step, hub)
+
+    def _run_grouped_step(
+        self, state: _JobState, step: dict[str, Any], hub: StepLogHub
+    ) -> None:
+        """Run one step with its log messages released as one block."""
+        group = hub.group()
+        previous = state.step_logger
+        state.step_logger = group
+        try:
+            self._run_step(state, step)
+        finally:
+            state.step_logger = previous
+            hub.flush(group)
 
     def _execute_job(
         self,
@@ -216,26 +260,12 @@ class ExecutionMixin(WorkflowExecutorBase):
             Job execution results
 
         """
-        # Combine all variable sources for template resolution
-        state = _JobState(
-            workflow=workflow,
-            job=job,
-            context=context,
-            cli_params=cli_params,
-            step_logger=step_logger,
-            variables={**workflow, **job, **cli_params},
-            frames=frames,
-            depth=depth,
+        state = _make_state(
+            workflow, job, context, cli_params, step_logger, frames, depth
         )
-
         for step in workflow.get("steps", []):
             self._run_step(state, step)
-
-        return {
-            "job": job,
-            "steps": state.step_results,
-            "context": context,
-        }
+        return _job_result(state)
 
     def _run_step(self, state: _JobState, step: dict[str, Any]) -> None:
         """Execute a single step, then restore the job's matrix values.
@@ -263,3 +293,63 @@ class ExecutionMixin(WorkflowExecutorBase):
             raise WorkflowExecutionError(
                 f"Step '{step_name}' must have 'uses' or 'run'"
             )
+
+
+def _job_context(
+    mode: str,
+    matrix: dict[str, list[Any]],
+    job: dict[str, Any],
+    index: int,
+    total: int,
+) -> WorkflowContext:
+    """Return the workflow context for one matrix job."""
+    return WorkflowContext(
+        mode=mode,
+        matrix=matrix,
+        matrix_values=job,
+        cache=None,
+        job_index=index,
+        total_jobs=total,
+    )
+
+
+def _make_state(
+    workflow: dict[str, Any],
+    job: dict[str, Any],
+    context: WorkflowContext,
+    cli_params: dict[str, Any],
+    step_logger: StepLogger | None,
+    frames: tuple[WorkflowFrame, ...],
+    depth: int,
+) -> _JobState:
+    """Build the execution state for one matrix job."""
+    return _JobState(
+        workflow=workflow,
+        job=job,
+        context=context,
+        cli_params=cli_params,
+        step_logger=step_logger,
+        variables={**workflow, **job, **cli_params},
+        frames=frames,
+        depth=depth,
+    )
+
+
+def _job_result(state: _JobState) -> dict[str, Any]:
+    """Return the result recorded for one executed job."""
+    return {
+        "job": state.job,
+        "steps": state.step_results,
+        "context": state.context,
+    }
+
+
+def _log_hub(logger: StepLogger | None, threads: int) -> StepLogHub | None:
+    """Return the log hub for one step fan-out, or None when serial.
+
+    A serial fan-out writes each message as it happens, which keeps the
+    real-time ``RUNNING`` line and the previous output unchanged.
+    """
+    if logger is None or threads <= 1:
+        return None
+    return StepLogHub(logger)

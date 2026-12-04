@@ -24,6 +24,7 @@ from causaliq_workflow.reporting import StepLogger
 if TYPE_CHECKING:  # pragma: no cover
     from causaliq_workflow.workflow.entry_scan import AggregationConfig
     from causaliq_workflow.workflow.frames import WorkflowFrame
+    from causaliq_workflow.workflow.parallel import ActionLimiter
 
 _StepLogger = StepLogger | None
 
@@ -33,6 +34,8 @@ class WorkflowExecutorBase:  # pragma: no cover
 
     action_registry: ActionRegistry
 
+    _actions: "ActionLimiter"
+
     _scan_index: dict[str, list[dict[str, Any]]]
 
     _environment: dict[str, Any] | None
@@ -40,6 +43,8 @@ class WorkflowExecutorBase:  # pragma: no cover
     _environment_ready: bool
 
     _source_path: Path | None
+
+    threads: int
 
     def _invalidate_scan_index(self, cache: Any) -> None:
         """Drop the memoised scan index for a cache that was written."""

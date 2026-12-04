@@ -8,6 +8,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Parallel job execution** - `cqflow run --threads N` (or
+  `CAUSALIQ_THREADS`) shares the matrix jobs of one workflow step between
+  N workers, dispatched round-robin, and reports results in matrix order
+  whatever order the jobs finish in
+- **The thread count is the number of actions** - a run-wide action limit
+  means the number you ask for is the number of actions in progress, at any
+  workflow depth; a caller blocked on a sub-workflow holds no slot, so
+  nesting cannot multiply the threads doing real work
+- **Coherent parallel logs** - each job-step buffers its messages and
+  releases them as one block when that step finishes for that job, so
+  parallel jobs never interleave their output; a called workflow's block
+  nests inside the call that produced it
+- **`NumPy.copy_working_state()`** - `causaliq-data` can hand out an
+  independent working copy over one data array, which `causaliq-discovery`
+  uses so parallel structure learning jobs each sample their own copy
+  while the input file is still read once per run at the maximum matrix
+  sample size
+
+### Changed
+
+- **Step-major execution** - every matrix job now finishes a step before
+  the next step starts, instead of one job running every step before the
+  next job starts. A step that writes no cache (a plot or a summary)
+  therefore sees the whole matrix's entries rather than only the first
+  job's.
+- **Serialised cache writes** - a step result is written through a
+  connection opened under a per-file lock, so parallel jobs writing one
+  cache cannot race on the token dictionary or on the reserved
+  configuration entry
+
 ### Fixed
 
 - **Documentation build** - the `docs` extra pins `mkdocstrings==1.0.8` and

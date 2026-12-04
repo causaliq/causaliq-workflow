@@ -63,6 +63,7 @@ nav:
       - Action Parameter Contract: architecture/action_parameter_contract.md
       - Algorithm Registry: architecture/action_auto_discovery_design.md
       - Workflow Executor: architecture/workflow_executor_design.md
+      - Parallel Execution: architecture/parallel_execution_design.md
       - Reusable Workflows: architecture/subworkflow_design.md
       - Logging Architecture: architecture/logging_architecture_design.md
       - Workflow Cache Design: architecture/workflow_cache_design.md

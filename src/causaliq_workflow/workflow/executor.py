@@ -7,6 +7,7 @@ from causaliq_workflow.registry import ActionRegistry
 from causaliq_workflow.workflow.entry_scan import EntryScanMixin
 from causaliq_workflow.workflow.execution import ExecutionMixin
 from causaliq_workflow.workflow.matrix import MatrixMixin
+from causaliq_workflow.workflow.parallel import ActionLimiter
 from causaliq_workflow.workflow.patterns import PatternMixin
 from causaliq_workflow.workflow.step_runner import StepRunnerMixin
 from causaliq_workflow.workflow.step_store import StepStoreMixin
@@ -39,8 +40,21 @@ class WorkflowExecutor(
     templating.
     """
 
-    def __init__(self) -> None:
-        """Initialize workflow executor with action registry."""
+    def __init__(self, threads: int = 1) -> None:
+        """Initialise workflow executor with action registry.
+
+        Args:
+            threads: Number of matrix jobs one workflow step may run in
+                parallel. One runs the jobs in sequence.
+
+        Raises:
+            ValueError: If threads is not a positive integer.
+        """
+        valid = isinstance(threads, int) and not isinstance(threads, bool)
+        if not valid or threads < 1:
+            raise ValueError("threads must be a positive integer")
+        self.threads = threads
+        self._actions = ActionLimiter(threads)
         self.action_registry = ActionRegistry()
         self._scan_index: dict[str, list[dict[str, Any]]] = {}
         self._environment: dict[str, Any] | None = None

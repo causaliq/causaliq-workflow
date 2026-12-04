@@ -115,6 +115,16 @@ def cli(ctx: click.Context) -> None:
     "'run' executes with conservative skip, 'force' executes without skip",
 )
 @click.option(
+    "--threads",
+    "-t",
+    default=1,
+    type=click.IntRange(min=1),
+    envvar="CAUSALIQ_THREADS",
+    show_default=True,
+    help="Number of matrix jobs to run in parallel within one workflow "
+    "step. One runs the jobs in sequence.",
+)
+@click.option(
     "--log-depth",
     default=2,
     type=click.IntRange(min=0),
@@ -137,6 +147,7 @@ def cli(ctx: click.Context) -> None:
 def run_workflow(
     workflow_file: Path,
     mode: str,
+    threads: int,
     log_depth: int,
     raw_params: tuple[str, ...],
 ) -> None:
@@ -150,6 +161,8 @@ def run_workflow(
 
         causaliq-workflow run experiment.yml --mode=run
 
+        causaliq-workflow run experiment.yml --mode=run --threads=4
+
         causaliq-workflow run experiment.yml --mode=dry-run --log-depth=2
 
         causaliq-workflow run experiment.yml --param sample_size=1000
@@ -158,7 +171,7 @@ def run_workflow(
         from causaliq_workflow.workflow import WorkflowExecutor
 
         parameters = _parse_cli_parameters(raw_params)
-        executor = WorkflowExecutor()
+        executor = WorkflowExecutor(threads=threads)
         _log_cli_message(log_depth, f"LOADING workflow from: {workflow_file}")
 
         workflow = _parse_workflow_file(executor, workflow_file, parameters)
