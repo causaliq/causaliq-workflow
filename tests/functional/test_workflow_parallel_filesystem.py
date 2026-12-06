@@ -2,7 +2,7 @@
 
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 import pytest
 import test_action  # noqa: F401
@@ -167,6 +167,7 @@ def test_subworkflow_jobs_run_in_parallel(
         *,
         depth: int = 0,
         detail: str = "",
+        at: Any = None,
     ) -> None:
         log.append((status, dict(matrix_values)))
 
@@ -216,6 +217,24 @@ def test_cli_run_rejects_zero_threads() -> None:
 
     assert result.exit_code != 0
     assert "0 is not in the range" in result.output
+
+
+def _time_recorder(moments: list[Any]) -> Callable[..., None]:
+    """Return a step logger that records when each message arrived."""
+
+    def logger(
+        action_method: str,
+        step_name: str,
+        status: str,
+        matrix_values: dict[str, Any],
+        *,
+        depth: int = 0,
+        detail: str = "",
+        at: Any = None,
+    ) -> None:
+        moments.append(at)
+
+    return logger
 
 
 def _peak_provider(
@@ -337,3 +356,43 @@ def test_failing_nested_action_is_reported(
 
     with pytest.raises(WorkflowExecutionError, match="failed"):
         executor.execute_workflow(workflow, mode="run")
+
+
+# A step's log lines carry the times the step started and stopped.
+def test_step_log_times_reflect_when_the_step_ran() -> None:
+    moments: list[Any] = []
+
+    class SlowAction:
+        name = "slow-provider"
+        action_patterns = {}  # type: dict[str, Any]
+
+        def run(self, action: str, parameters: dict, **kwargs: Any) -> Any:
+            time.sleep(0.25)
+            return ("success", {}, [])
+
+        def get_action_schema(self, action: str) -> dict:
+            return {}
+
+    executor = WorkflowExecutor(threads=2)
+    executor.action_registry._actions["slow-provider"] = SlowAction
+    workflow: dict[str, Any] = {
+        "matrix": {"dataset": ["a", "b"]},
+        "steps": [
+            {
+                "name": "work",
+                "uses": "slow-provider",
+                "with": {"action": "go", "tag": "{{dataset}}"},
+            }
+        ],
+    }
+
+    executor.execute_workflow(
+        workflow, mode="run", step_logger=_time_recorder(moments)
+    )
+
+    # Each job's two lines are released together but carry their own times.
+    gaps = [
+        (moments[1] - moments[0]).total_seconds(),
+        (moments[3] - moments[2]).total_seconds(),
+    ]
+    assert all(gap >= 0.2 for gap in gaps)

@@ -16,14 +16,17 @@ def cli_runner() -> CliRunner:
     return CliRunner()
 
 
-def _metadata() -> dict:
+def _metadata(elapsed: float | None = None) -> dict:
     """Return a version 2 metadata envelope for a test entry."""
-    return build_metadata(
+    metadata = build_metadata(
         "causaliq-analysis",
         "evaluate_graph",
         {},
         {"status": "ok"},
     )
+    if elapsed is not None:
+        metadata["provenance"]["elapsed"] = elapsed
+    return metadata
 
 
 def _write_cache(path: Path, entries: list[dict]) -> Path:
@@ -41,9 +44,9 @@ def _write_cache(path: Path, entries: list[dict]) -> Path:
         for entry in entries:
             matrix = entry["matrix"]
             if entry.get("object_type") is None:
-                cache.put_failure(matrix, _metadata())
+                cache.put_failure(matrix, _metadata(entry.get("elapsed")))
                 continue
-            item = CacheEntry(metadata=_metadata())
+            item = CacheEntry(metadata=_metadata(entry.get("elapsed")))
             item.add_object(
                 entry["object_type"],
                 entry.get("format", "json"),
@@ -115,6 +118,49 @@ def test_describe_cache_reports_entry_counts(
         "  Entries     : 4 possible / 3 with an entry / "
         "2 with an object" in result.output
     )
+
+
+# Test the report summarises the action times the entries recorded.
+def test_describe_cache_reports_action_timings(
+    cli_runner: CliRunner,
+    tmp_path: Path,
+) -> None:
+    cache_path = _write_cache(
+        tmp_path / "timed.db",
+        [
+            {
+                "matrix": {"network": "asia"},
+                "object_type": "metrics",
+                "elapsed": 10.0,
+            },
+            {
+                "matrix": {"network": "cancer"},
+                "object_type": "metrics",
+                "elapsed": 50.0,
+            },
+        ],
+    )
+
+    result = cli_runner.invoke(cli, ["describe-cache", "-i", str(cache_path)])
+
+    assert result.exit_code == 0
+    assert "Action timings (recorded):" in result.output
+    assert "1.0 min across 2 entries" in result.output
+    assert "50.0 s [network=cancer]" in result.output
+    assert "1.2x with unlimited threads" in result.output
+
+
+# Test a cache without recorded times shows no timing section.
+def test_describe_cache_omits_timings_without_times(
+    cli_runner: CliRunner,
+    tmp_path: Path,
+) -> None:
+    cache_path = _write_cache(tmp_path / "metrics.db", _two_networks())
+
+    result = cli_runner.invoke(cli, ["describe-cache", "-i", str(cache_path)])
+
+    assert result.exit_code == 0
+    assert "Action timings" not in result.output
 
 
 # Test each variable lists its values with their counts.

@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   releases them as one block when that step finishes for that job, so
   parallel jobs never interleave their output; a called workflow's block
   nests inside the call that produced it
+- **Cache timings** - `cqflow describe-cache` now reports the action times
+  the entries recorded: their total, mean, longest and shortest, and the
+  ceiling the longest entry sets on any parallel speedup
 - **`NumPy.copy_working_state()`** - `causaliq-data` can hand out an
   independent working copy over one data array, which `causaliq-discovery`
   uses so parallel structure learning jobs each sample their own copy
@@ -42,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Step log timestamps** - each line now carries the local time at which it
+  was produced, so the `RUNNING` and `EXECUTED` lines of a parallel job show
+  when the action really started and stopped, instead of both showing the
+  time their block was released
 - **Documentation build** - the `docs` extra pins `mkdocstrings==1.0.8` and
   `mkdocstrings-python==2.0.11` for Python 3.11 and later. `mkdocstrings`
   0.30.1 failed to render any page because `pymdown-extensions`, which

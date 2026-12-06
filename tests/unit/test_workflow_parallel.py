@@ -68,6 +68,7 @@ def _recorder(
         *,
         depth: int = 0,
         detail: str = "",
+        at: Any = None,
     ) -> None:
         log.append((status, dict(matrix_values)))
 
@@ -246,6 +247,7 @@ def test_step_log_group_releases_in_order() -> None:
         *,
         depth: int = 0,
         detail: str = "",
+        at: Any = None,
     ) -> None:
         seen.append((status, depth, detail))
 
@@ -501,6 +503,36 @@ def test_action_limiter_releases_its_slot_after_an_error() -> None:
 
     # A leaked slot would block this for ever.
     assert run_tasks([following], 1) == ["ran"]
+
+
+# A log group stamps each message when it arrives, not when it is released.
+def test_step_log_stamps_each_message_as_it_arrives() -> None:
+    moments: list[Any] = []
+
+    def logger(
+        action_method: str,
+        step_name: str,
+        status: str,
+        matrix_values: dict[str, Any],
+        *,
+        depth: int = 0,
+        detail: str = "",
+        at: Any = None,
+    ) -> None:
+        moments.append(at)
+
+    hub = StepLogHub(logger)
+    group = hub.group()
+    group("provider", "step", "RUNNING", {})
+    time.sleep(0.2)
+    group("provider", "step", "EXECUTED", {})
+
+    hub.flush(group)
+
+    first, second = moments
+    assert first is not None
+    assert second is not None
+    assert (second - first).total_seconds() >= 0.15
 
 
 # Another thread waits while the only slot is held.

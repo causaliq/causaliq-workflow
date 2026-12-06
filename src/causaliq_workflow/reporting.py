@@ -11,7 +11,10 @@ dictionaries produced by :mod:`causaliq_workflow.workflow.execution`.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:  # pragma: no cover
+    from datetime import datetime
 
 MAX_REPORTED_ERRORS = 10
 """Maximum number of messages listed in a run's error summary."""
@@ -25,10 +28,13 @@ class StepLogger(Protocol):
     ``depth`` is the workflow nesting depth that produced the event: 0
     for the top-level workflow's own steps and one more for each called
     workflow. ``detail`` carries an optional trailing fragment, such as
-    the cumulative counts of a workflow call.
+    the cumulative counts of a workflow call. ``at`` is the local time at
+    which the event was *recorded*: parallel steps buffer their messages
+    and release them together, so a sink that stamps the moment of
+    delivery would report every line of a block at the same time.
 
-    Both extra arguments are keyword-only and optional, so a four
-    argument callback keeps working when it accepts keyword arguments.
+    The extra arguments are keyword-only and optional, so a four argument
+    callback keeps working when it accepts keyword arguments.
     """
 
     def __call__(
@@ -40,6 +46,7 @@ class StepLogger(Protocol):
         *,
         depth: int = 0,
         detail: str = "",
+        at: "datetime | None" = None,
     ) -> None:
         """Report a step status, a call boundary or a call completion."""
         ...

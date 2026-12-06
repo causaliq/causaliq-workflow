@@ -22,6 +22,13 @@ def _metadata() -> dict:
     )
 
 
+def _timed_metadata(elapsed: float) -> dict:
+    """Return metadata recording an action that took ``elapsed`` seconds."""
+    metadata = _metadata()
+    metadata["provenance"]["elapsed"] = elapsed
+    return metadata
+
+
 def _put_object(
     cache: WorkflowCache,
     matrix: dict,
@@ -41,6 +48,7 @@ def _empty_description() -> dict:
         "possible_count": 0,
         "object_count": 0,
         "variables": [],
+        "timings": None,
         "example": None,
     }
 
@@ -195,6 +203,22 @@ def test_describe_cache_uses_declared_variable_order() -> None:
     assert names == ["network", "algorithm"]
 
 
+# Test recorded action times are summarised in the description.
+def test_describe_cache_reports_timings() -> None:
+    with WorkflowCache(":memory:") as cache:
+        for network, elapsed in (("asia", 10.0), ("cancer", 30.0)):
+            entry = CacheEntry(metadata=_timed_metadata(elapsed))
+            entry.add_object("metrics", "json", "{}", "evaluate_graph")
+            cache.put_typed({"network": network}, entry)
+        description = describe_cache(cache)
+
+    timings = description["timings"]
+    assert timings is not None
+    assert timings["count"] == 2
+    assert timings["total"] == 40.0
+    assert timings["longest"]["matrix_values"] == {"network": "cancer"}
+
+
 # Test the report formats an empty description.
 def test_format_description_empty_description() -> None:
     lines = format_description(_empty_description(), Path("cache.db"), 0)
@@ -258,6 +282,7 @@ def test_format_description_variables_and_example() -> None:
                 ],
             }
         ],
+        "timings": None,
         "example": {
             "matrix_values": {"network": "asia"},
             "objects": [
@@ -309,6 +334,7 @@ def test_format_description_renders_non_string_values() -> None:
                 ],
             }
         ],
+        "timings": None,
         "example": {
             "matrix_values": {"weights": [0.5, 0.5]},
             "objects": [],

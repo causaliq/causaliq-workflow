@@ -271,12 +271,18 @@ def _make_step_logger(log_depth: int) -> StepLogger:
         *,
         depth: int = 0,
         detail: str = "",
+        at: datetime | None = None,
     ) -> None:
-        """Log a step event, indented by its workflow call depth."""
+        """Log a step event, indented by its workflow call depth.
+
+        A grouped event carries the time it was recorded, so a block
+        released when its job-step finishes still shows when each line
+        happened.
+        """
         if depth + 2 > log_depth:
             return
 
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        timestamp = (at or datetime.now()).strftime("%Y-%m-%d %H:%M:%S")
 
         indent = "  " * depth
         matrix_part = format_matrix_values(matrix_values)

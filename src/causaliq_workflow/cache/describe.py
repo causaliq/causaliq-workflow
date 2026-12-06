@@ -13,6 +13,12 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable
 
+from causaliq_workflow.cache.timings import (
+    elapsed_seconds,
+    format_timings,
+    summarise_timings,
+)
+
 if TYPE_CHECKING:  # pragma: no cover
     from causaliq_workflow.cache.entry import CacheEntry
     from causaliq_workflow.cache.workflow_cache import WorkflowCache
@@ -31,10 +37,12 @@ def describe_cache(cache: "WorkflowCache") -> Description:
 
     Returns:
         Description mapping with keys ``cache_type``, ``entry_count``,
-        ``possible_count``, ``object_count``, ``variables`` and
-        ``example``. ``variables`` holds one mapping per matrix name
-        with its type, totals and per-value counts; ``example`` is the
-        first entry holding an object, or None when the cache is empty.
+        ``possible_count``, ``object_count``, ``variables``, ``timings``
+        and ``example``. ``variables`` holds one mapping per matrix name
+        with its type, totals and per-value counts; ``timings``
+        summarises the action times the entries recorded, or is None when
+        none did; ``example`` is the first entry holding an object, or
+        None when the cache is empty.
     """
     records, example = _scan_cache(cache)
     variables = _variables(cache, records)
@@ -47,6 +55,7 @@ def describe_cache(cache: "WorkflowCache") -> Description:
         ),
         "object_count": sum(1 for record in records if record["has_object"]),
         "variables": variables,
+        "timings": summarise_timings(records),
         "example": example,
     }
 
@@ -74,9 +83,9 @@ def format_description(
         f"  Object type : {description['cache_type']}",
         f"  Entries     : {_entry_counts(description)}",
         "",
-        "Key schema (possible / entry / object):",
-        "",
     ]
+    lines.extend(format_timings(description["timings"]))
+    lines.extend(["Key schema (possible / entry / object):", ""])
     lines.extend(_variable_lines(description["variables"]))
     lines.extend(_example_lines(description["example"]))
     return lines
@@ -115,6 +124,7 @@ def _entry_record(
         "matrix_values": matrix_values,
         "has_object": bool(objects),
         "objects": objects,
+        "elapsed": elapsed_seconds(entry.metadata),
     }
 
 

@@ -12,6 +12,7 @@ call reads as one ``CALLING`` ... child steps ... ``COMPLETED`` group.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 from threading import Lock
 from typing import Any, Iterable
 
@@ -20,7 +21,7 @@ from causaliq_workflow.reporting import StepLogger
 
 @dataclass(frozen=True)
 class _StepEvent:
-    """One buffered step-log message."""
+    """One buffered step-log message, stamped when it was recorded."""
 
     action_method: str
     step_name: str
@@ -28,6 +29,7 @@ class _StepEvent:
     matrix_values: dict[str, Any]
     depth: int
     detail: str
+    at: datetime
 
 
 class StepLogBuffer:
@@ -51,10 +53,17 @@ class StepLogBuffer:
         *,
         depth: int = 0,
         detail: str = "",
+        at: datetime | None = None,
     ) -> None:
-        """Record one message for the group."""
+        """Record one message for the group, stamped as it arrives."""
         event = _StepEvent(
-            action_method, step_name, status, matrix_values, depth, detail
+            action_method,
+            step_name,
+            status,
+            matrix_values,
+            depth,
+            detail,
+            at or datetime.now(),
         )
         with self._lock:
             self._events.append(event)
@@ -110,4 +119,5 @@ class StepLogHub:
                 event.matrix_values,
                 depth=event.depth,
                 detail=event.detail,
+                at=event.at,
             )
