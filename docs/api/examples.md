@@ -528,75 +528,28 @@ docker run -v $(pwd)/data:/app/custom_data -v $(pwd)/results:/app/results causal
 
 ### Parallel Matrix Execution
 
+Steps execute in order, and the jobs of one step are independent, so the
+executor can run those jobs in parallel. Ask for it when you build the
+executor, or from the command line with `--threads`:
+
 ```python
 from causaliq_workflow import WorkflowExecutor
-from concurrent.futures import ProcessPoolExecutor, as_completed
-import multiprocessing as mp
 
-def execute_matrix_job(workflow_data, job_index, job_params):
-    """Execute single matrix job in separate process."""
-    try:
-        executor = WorkflowExecutor()
-        
-        # Create job-specific workflow
-        job_workflow = workflow_data.copy()
-        # Apply matrix parameters to workflow
-        # (implementation would substitute template variables)
-        
-        results = executor.execute_workflow(job_workflow, mode="run")
-        return job_index, results, None
-        
-    except Exception as e:
-        return job_index, None, str(e)
-
-def execute_workflow_parallel(workflow_path, max_workers=None):
-    """Execute matrix workflow with parallel job execution."""
-    executor = WorkflowExecutor()
-    workflow = executor.parse_workflow(workflow_path)
-    
-    if "matrix" not in workflow:
-        # No matrix, execute normally
-        return executor.execute_workflow(workflow, mode="run")
-    
-    # Expand matrix
-    jobs = executor.expand_matrix(workflow["matrix"])
-    
-    if max_workers is None:
-        max_workers = min(len(jobs), mp.cpu_count())
-    
-    print(f"Executing {len(jobs)} matrix jobs with {max_workers} workers")
-    
-    results = {}
-    errors = {}
-    
-    with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        # Submit all jobs
-        future_to_job = {
-            executor.submit(execute_matrix_job, workflow, i, job): i 
-            for i, job in enumerate(jobs)
-        }
-        
-        # Collect results
-        for future in as_completed(future_to_job):
-            job_index = future_to_job[future]
-            job_index_result, result, error = future.result()
-            
-            if error:
-                errors[job_index] = error
-                print(f"❌ Job {job_index} failed: {error}")
-            else:
-                results[job_index] = result
-                print(f"✅ Job {job_index} completed")
-    
-    print(f"\\nCompleted: {len(results)}/{len(jobs)} jobs")
-    if errors:
-        print(f"Errors: {len(errors)} jobs failed")
-        
-    return results, errors
-
-# Usage
-results, errors = execute_workflow_parallel("experiments/large-matrix.yml", max_workers=8)
+# Four matrix jobs of each step run at once
+executor = WorkflowExecutor(threads=4)
+workflow = executor.parse_workflow("experiments/large-matrix.yml")
+results = executor.execute_workflow(workflow, mode="run")
 ```
+
+```bash
+cqflow run experiments/large-matrix.yml --mode=run --threads=4
+```
+
+The executor shares the jobs of a step between the workers round-robin,
+writes each job's cache entry under a per-file lock, and releases each
+job's log messages as one block, so no work is duplicated and the output
+stays readable. See
+[Parallel Execution](../architecture/parallel_execution_design.md).
 
 ---
 

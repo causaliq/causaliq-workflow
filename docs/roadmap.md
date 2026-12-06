@@ -1,10 +1,22 @@
 # CausalIQ Workflow - Development Roadmap
 
-**Last updated**: December 2, 2026
+**Last updated**: December 4, 2026
 
 This project roadmap fits into the [overall ecosystem roadmap](https://causaliq.org/projects/ecosystem_roadmap/)
 
 ## 🚧  Under development
+
+
+### Release 0.7.0 - Parallelism and Reproducibility
+
+Enable the matrix jobs of a workflow step to run in parallel
+
+**Scope**:
+
+- ✅ [**Parallel job execution**](current_task.md) - `cqflow run --threads N` (or
+  `CAUSALIQ_THREADS`) shares the matrix jobs of one workflow step between
+  N workers, dispatched round-robin, and reports results in matrix order
+  whatever order the jobs finish in
 
 ## ✅ Previous Releases
 
@@ -48,22 +60,12 @@ This project roadmap fits into the [overall ecosystem roadmap](https://causaliq.
 ## 🛣️ Upcoming Implementation
 
 
-### Release 0.7.0 - Parallelised Execution
+### Release 0.8.0: Runtime Estimation and Indicators
 
-Enable steps to run in parallel
-
-
-### Release 0.8.0: Enhanced Workflow
-
-Dry and comparison runs, runtime estimation and processing summary
+Runtime estimation and intelliegnt parallelism
 
 **Scope**:
 
-- dry-run capability
-- standardise message format
-- support skip, would do etc messages
-- support comparison (integration test) functionality
-- processing summary
 - estimate runtime
 - progress indicators
 

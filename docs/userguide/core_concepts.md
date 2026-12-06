@@ -144,7 +144,10 @@ absent, and no recorded value is null.
 
 ## Steps
 
-Each **step** performs a single unit of work. Steps execute sequentially.
+Each **step** performs a single unit of work. Steps execute sequentially:
+every matrix job runs a step before the next step starts. The jobs of one
+step are independent, so they may run in parallel (see
+[CLI Usage](../userguide/cli.md#parallel-jobs)).
 
 ```yaml
 steps:

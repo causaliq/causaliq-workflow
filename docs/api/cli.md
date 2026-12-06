@@ -40,6 +40,9 @@ cqflow run experiment.yml
 # Execute a workflow in run mode (actually execute actions)
 cqflow run experiment.yml --mode=run
 
+# Run four matrix jobs of each step at once
+cqflow run experiment.yml --mode=run --threads=4
+
 # Override a workflow parameter
 cqflow run experiment.yml --mode=run --param sample_size=5000
 
@@ -50,6 +53,11 @@ cqflow run experiment.yml --mode=run --log-depth=2
 Options:
 
 - `--mode` - Execution mode: `dry-run` (default), `run`, or `force`
+- `--threads N` / `-t` - Number of actions that may run at once, shared
+  round-robin across the jobs of a step. One (the default) runs them in
+  sequence and a dry run is always sequential. The cap covers the whole
+  run, so a workflow that calls other workflows still has at most N
+  actions in progress. `CAUSALIQ_THREADS` supplies the default
 - `--log-depth` - Maximum workflow nesting depth to report: `0` is
   silent, `1` reports the top-level summary, `2` adds the top-level
   steps (default), `3` also adds first-level sub-workflow steps, and so

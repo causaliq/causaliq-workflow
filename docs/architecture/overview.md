@@ -11,8 +11,9 @@ engine** that enables reproducible causal discovery research through:
    via Python entry points - no configuration files required
 2. **Lazy Loading**: Action classes are loaded on first use, avoiding circular
    import issues
-3. **Sequential Steps with Matrix Expansion**: Simple, predictable workflow
-   execution with powerful parameterisation
+3. **Step-Major Matrix Expansion**: A whole step completes across the matrix
+   before the next step starts, and the jobs of one step run in parallel
+   across a configurable number of workers
 4. **Conservative Execution**: Actions skip work if outputs already exist,
    enabling safe workflow restart and efficient re-runs
 5. **Mode-Based Operation**: `--mode=dry-run|run|compare` provides validation,
@@ -435,7 +436,11 @@ Workflow engine sub-package:
 - `workflow/job_state.py` — per-job execution state shared by the execution
   mixins.
 - `workflow/execution.py` — workflow parsing, execution entry points and the
-  job loop.
+  step loop that fans the jobs of one step out to the workers.
+- `workflow/parallel.py` — round-robin job dispatch, parallel task running
+  and the per-cache-file write lock.
+- `workflow/step_log.py` — per-job-step log groups, released as one block
+  so the messages of parallel jobs never interleave.
 - `workflow/step_runner.py` — running one step: action calls, conservative
   skips, entry-scan wiring and dry-run previews.
 - `workflow/step_store.py` — storing step results and failures, and logging
