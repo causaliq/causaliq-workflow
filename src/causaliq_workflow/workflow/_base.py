@@ -44,7 +44,39 @@ class WorkflowExecutorBase:  # pragma: no cover
 
     _source_path: Path | None
 
+    _compare: Any
+
     threads: int
+
+    @property
+    def compare(self) -> Any:
+        """Return this run's compare session, if it is comparing."""
+        raise NotImplementedError
+
+    def open_compare(self, options: Any) -> Any:
+        """Open this run's compare session, or return the open one."""
+        raise NotImplementedError
+
+    def close_compare(self) -> "str | None":
+        """Remove the temporary area, reporting a changed baseline."""
+        raise NotImplementedError
+
+    def _compare_inputs(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        """Return inputs with the paths a compare run reads translated."""
+        raise NotImplementedError
+
+    def _compare_output(self, output: Any) -> Any:
+        """Return a declared output inside the compare run, if comparing."""
+        raise NotImplementedError
+
+    def _compare_output_step(
+        self,
+        state: Any,
+        step_result: dict[str, Any],
+        declared_output: Any,
+    ) -> None:
+        """Compare a finished step's output and attach the verdict."""
+        raise NotImplementedError
 
     def _invalidate_scan_index(self, cache: Any) -> None:
         """Drop the memoised scan index for a cache that was written."""

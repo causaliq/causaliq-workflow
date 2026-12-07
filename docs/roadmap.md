@@ -13,10 +13,13 @@ Enable the matrix jobs of a workflow step to run in parallel
 
 **Scope**:
 
-- ✅ [**Parallel job execution**](current_task.md) - `cqflow run --threads N` (or
+- ✅ **Parallel job execution** - `cqflow run --threads N` (or
   `CAUSALIQ_THREADS`) shares the matrix jobs of one workflow step between
   N workers, dispatched round-robin, and reports results in matrix order
   whatever order the jobs finish in
+- 🚧 [**`compare` mode**](current_task.md) for reproducibility, including
+  `volatile` metadata: the envelope block plus the comparison rule, so an
+  action-measured clock is never mistaken for a result
 
 ## ✅ Previous Releases
 

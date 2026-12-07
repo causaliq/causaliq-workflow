@@ -170,10 +170,10 @@ def build_result_metadata(
     Returns:
         Metadata envelope ready for storage.
     """
-    parameters, result = split_action_metadata(
+    parameters, result, volatile = split_action_metadata(
         step_result.get("_action_metadata", {})
     )
-    return build_step_metadata(provenance, parameters, result)
+    return build_step_metadata(provenance, parameters, result, volatile)
 
 
 def collect_step_provenance(
@@ -214,6 +214,7 @@ def build_step_metadata(
     provenance: dict[str, Any],
     parameters: dict[str, Any],
     result: dict[str, Any],
+    volatile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a version 2 envelope from collected step provenance.
 
@@ -221,6 +222,8 @@ def build_step_metadata(
         provenance: Provenance collected by the executor.
         parameters: Effective parameters reported by the action.
         result: Values reported by the action.
+        volatile: Values about how the execution went, which are stored
+            but never treated as properties of the result.
 
     Returns:
         Metadata envelope ready for storage.
@@ -230,6 +233,7 @@ def build_step_metadata(
         action=provenance["action"],
         parameters=parameters,
         result=result,
+        volatile=volatile,
         provider_version=provenance.get("provider_version"),
         workflow_version=provenance.get("workflow_version"),
         started=provenance.get("started"),

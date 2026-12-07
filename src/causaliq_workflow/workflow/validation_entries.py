@@ -343,10 +343,14 @@ class EntryValidationMixin(WorkflowExecutorBase):
 
         The matched entries feed validation and the fingerprint check, so
         they must be the entries the step will receive at execution.
+
+        A compare run scans the isolated copy of those caches: opening a
+        cache initialises its schema and write-ahead logging, so scanning
+        a baseline at its own path would write beside it. The step's own
+        scan and a MAP matrix derived from a cache translate the same way.
         """
-        scan_config = self._resolved_entry_scan_config(
-            agg_config, resolved_inputs
-        )
+        translated = self._compare_inputs(resolved_inputs)
+        scan_config = self._resolved_entry_scan_config(agg_config, translated)
         return self._scan_input_entries(scan_config, job)
 
     def _step_parameter_error(

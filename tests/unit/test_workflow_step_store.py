@@ -1,7 +1,9 @@
 """Unit tests for the workflow step store (step_store.py)."""
 
 from pathlib import Path
+from typing import Any
 
+import pytest
 from pytest_mock import MockerFixture
 
 from causaliq_workflow.workflow import WorkflowExecutor
@@ -196,6 +198,118 @@ def test_execute_workflow_logs_failed_step(
     assert statuses == ["RUNNING", "FAILED"]
 
 
+def _error_workflow(provider: str, db_path: Path) -> dict[str, Any]:
+    """Return a one-step workflow whose step reports an error."""
+    return {
+        "matrix": {"dataset": ["asia"]},
+        "steps": [
+            {
+                "uses": provider,
+                "name": "Test Step",
+                "with": {
+                    "action": "learn_graph",
+                    "output": str(db_path),
+                },
+            }
+        ],
+    }
+
+
+def _error_action(name: str, metadata: dict[str, Any]) -> Any:
+    """Return an action class that reports an error with given metadata."""
+    from causaliq_core import CausalIQActionProvider
+
+    class MockErrorAction(CausalIQActionProvider):
+        supported_actions = {"learn_graph"}
+
+        def _execute(self, action, parameters, mode, context, logger):
+            return ("error", metadata, [])
+
+    MockErrorAction.name = name
+    return MockErrorAction
+
+
+def _matched_error_statuses(
+    executor: WorkflowExecutor,
+    provider: str,
+    metadata: dict[str, Any],
+    output: str = "out.db",
+) -> list[str]:
+    """Return the logged statuses of a step that errors on both runs.
+
+    The output is relative to the working directory unless a caller names
+    another path. Both runs execute in the caller's directory, which is
+    also the compare run's anchor.
+    """
+    from causaliq_workflow.compare.session import CompareOptions
+
+    executor.action_registry._actions[provider] = _error_action(
+        provider, metadata
+    )
+    statuses: list[str] = []
+
+    def step_logger(
+        action_method, step_name, status, matrix_values, **_: object
+    ) -> None:
+        statuses.append(status)
+
+    workflow = _error_workflow(provider, Path(output))
+    executor.execute_workflow(workflow, mode="run")
+    executor.open_compare(CompareOptions())
+    executor.execute_workflow(
+        workflow, mode="compare", step_logger=step_logger
+    )
+    executor.close_compare()
+    return statuses
+
+
+# A failed step that matches its baseline names its verdict, not FAILED.
+def test_execute_workflow_logs_a_matched_error_verdict(
+    executor: WorkflowExecutor,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    metadata = {"status": "input_error", "error": "boom"}
+
+    statuses = _matched_error_statuses(executor, "mock_input_error", metadata)
+
+    assert statuses == ["RUNNING", "IDENTICAL (input_error)"]
+
+
+# A failed step that recorded no status still states one in the marker.
+def test_execute_workflow_logs_a_matched_error_without_a_status(
+    executor: WorkflowExecutor,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    statuses = _matched_error_statuses(executor, "mock_bare_error", {})
+
+    assert statuses == ["RUNNING", "IDENTICAL (error)"]
+
+
+# An output outside the anchor compares without leaving the run's area.
+def test_execute_workflow_compares_an_external_output(
+    executor: WorkflowExecutor,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    anchor = tmp_path / "anchor"
+    anchor.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    monkeypatch.chdir(anchor)
+    metadata = {"status": "input_error", "error": "boom"}
+
+    statuses = _matched_error_statuses(
+        executor, "mock_external_error", metadata, str(outside / "out.db")
+    )
+
+    assert statuses == ["RUNNING", "IDENTICAL (input_error)"]
+
+
 # Test a successful step stores the version 2 envelope with provenance.
 def test_execute_workflow_records_version_two_envelope(
     executor: WorkflowExecutor,
@@ -254,6 +368,7 @@ def test_execute_workflow_records_version_two_envelope(
             "provenance",
             "parameters",
             "result",
+            "volatile",
             "history",
         }
         provenance = metadata["provenance"]
@@ -266,4 +381,5 @@ def test_execute_workflow_records_version_two_envelope(
         assert "finished_at" not in provenance
         assert metadata["parameters"] == {}
         assert metadata["result"]["node_count"] == 5
+        assert metadata["volatile"] == {}
         assert metadata["history"] == {}

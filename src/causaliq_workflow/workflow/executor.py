@@ -1,8 +1,9 @@
 """Composition of the WorkflowExecutor from its functional mixins."""
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from causaliq_workflow.compare.session import CompareError
 from causaliq_workflow.registry import ActionRegistry
 from causaliq_workflow.workflow.entry_scan import EntryScanMixin
 from causaliq_workflow.workflow.execution import ExecutionMixin
@@ -17,6 +18,12 @@ from causaliq_workflow.workflow.validation import ValidationMixin
 from causaliq_workflow.workflow.validation_entries import (
     EntryValidationMixin,
 )
+
+if TYPE_CHECKING:  # pragma: no cover
+    from causaliq_workflow.compare.session import (
+        CompareOptions,
+        CompareSession,
+    )
 
 
 class WorkflowExecutor(
@@ -60,6 +67,46 @@ class WorkflowExecutor(
         self._environment: dict[str, Any] | None = None
         self._environment_ready = False
         self._source_path: Path | None = None
+        self._compare: "CompareSession | None" = None
+
+    @property
+    def compare(self) -> "CompareSession | None":
+        """Return this run's compare session, if it is comparing."""
+        return self._compare
+
+    def open_compare(self, options: "CompareOptions") -> "CompareSession":
+        """Open this run's compare session, or return the open one.
+
+        Args:
+            options: How the run isolates and compares its outputs.
+
+        Returns:
+            The run's session, whose temporary root now exists.
+        """
+        if self._compare is None:
+            from causaliq_workflow.compare.session import CompareSession
+
+            self._compare = CompareSession.open(options)
+        return self._compare
+
+    def close_compare(self) -> str | None:
+        """Remove the temporary area, reporting a changed baseline.
+
+        Returns:
+            A message when a baseline artefact changed during the run,
+            otherwise None.
+        """
+        session = self._compare
+        if session is None:
+            return None
+        self._compare = None
+        try:
+            session.verify_baseline()
+        except CompareError as error:
+            return str(error)
+        finally:
+            session.close()
+        return None
 
     def _invalidate_scan_index(self, cache: Any) -> None:
         """Drop the memoised scan index for a cache that was written.

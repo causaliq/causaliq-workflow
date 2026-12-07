@@ -140,7 +140,7 @@ def test_resolve_action_name_returns_empty_for_several_actions() -> None:
 
 # Test split_action_metadata returns structured blocks.
 def test_split_action_metadata_returns_blocks() -> None:
-    parameters, result = split_action_metadata(
+    parameters, result, volatile = split_action_metadata(
         {
             "parameters": {"algorithm": "hc"},
             "result": {"status": "ok"},
@@ -148,18 +148,44 @@ def test_split_action_metadata_returns_blocks() -> None:
     )
     assert parameters == {"algorithm": "hc"}
     assert result == {"status": "ok"}
+    assert volatile == {}
+
+
+# Test split_action_metadata returns the volatile block an action declares.
+def test_split_action_metadata_returns_volatile_block() -> None:
+    parameters, result, volatile = split_action_metadata(
+        {
+            "parameters": {},
+            "result": {"status": "ok"},
+            "volatile": {"timestamp": "2026-12-09T10:00:00+00:00"},
+        }
+    )
+    assert parameters == {}
+    assert result == {"status": "ok"}
+    assert volatile == {"timestamp": "2026-12-09T10:00:00+00:00"}
+
+
+# Test split_action_metadata ignores a volatile value that is not a mapping.
+def test_split_action_metadata_ignores_non_mapping_volatile() -> None:
+    parameters, result, volatile = split_action_metadata(
+        {"parameters": {}, "result": {}, "volatile": ["timestamp"]}
+    )
+    assert parameters == {}
+    assert result == {}
+    assert volatile == {}
 
 
 # Test split_action_metadata places a flat mapping in result.
 def test_split_action_metadata_treats_flat_mapping_as_result() -> None:
-    parameters, result = split_action_metadata({"status": "ok"})
+    parameters, result, volatile = split_action_metadata({"status": "ok"})
     assert parameters == {}
     assert result == {"status": "ok"}
+    assert volatile == {}
 
 
 # Test split_action_metadata handles a non-mapping value.
 def test_split_action_metadata_handles_non_mapping() -> None:
-    assert split_action_metadata(None) == ({}, {})
+    assert split_action_metadata(None) == ({}, {}, {})
 
 
 # Test collect_step_provenance records the execution window.
@@ -215,6 +241,45 @@ def test_build_result_metadata_uses_action_metadata() -> None:
     }
     metadata = build_result_metadata(provenance, step_result)
     assert metadata["parameters"] == {"algorithm": "hc"}
+    assert metadata["result"] == {"status": "ok"}
+
+
+# Test build_step_metadata stores volatile values outside the result.
+def test_build_step_metadata_carries_volatile() -> None:
+    provenance = collect_step_provenance(
+        _action_class(),
+        "test-provider",
+        {"action": "test_action"},
+        "start",
+        1.0,
+        None,
+    )
+    metadata = build_step_metadata(
+        provenance, {}, {"status": "ok"}, {"run_id": "abc"}
+    )
+    assert metadata["volatile"] == {"run_id": "abc"}
+    assert "run_id" not in metadata["result"]
+
+
+# Test build_result_metadata carries the volatile block of an action.
+def test_build_result_metadata_carries_volatile() -> None:
+    provenance = collect_step_provenance(
+        _action_class(),
+        "test-provider",
+        {"action": "test_action"},
+        "start",
+        1.0,
+        None,
+    )
+    step_result = {
+        "_action_metadata": {
+            "parameters": {},
+            "result": {"status": "ok"},
+            "volatile": {"timestamp": "2026-12-09T10:00:00+00:00"},
+        }
+    }
+    metadata = build_result_metadata(provenance, step_result)
+    assert metadata["volatile"] == {"timestamp": "2026-12-09T10:00:00+00:00"}
     assert metadata["result"] == {"status": "ok"}
 
 

@@ -8,6 +8,13 @@ from typing import TYPE_CHECKING, Any
 import click
 import yaml
 
+from causaliq_workflow.cli_compare import (
+    check_threads,
+    close_session,
+    compare_options,
+    summarise,
+    write_report,
+)
 from causaliq_workflow.cli_report import _report_results
 from causaliq_workflow.reporting import StepLogger, format_matrix_values
 from causaliq_workflow.terminal import configure_terminal_output, echo_line
@@ -16,6 +23,7 @@ from causaliq_workflow.yaml_frontend import parse_scalar_text
 from . import __version__
 
 if TYPE_CHECKING:  # pragma: no cover
+    from causaliq_workflow.compare.session import CompareOptions
     from causaliq_workflow.workflow import WorkflowExecutor
 
 
@@ -110,9 +118,11 @@ def cli(ctx: click.Context) -> None:
 @click.option(
     "--mode",
     default="dry-run",
-    type=click.Choice(["dry-run", "run", "force"]),
+    type=click.Choice(["dry-run", "run", "force", "compare"]),
     help="Execution mode: 'dry-run' validates and previews (default), "
-    "'run' executes with conservative skip, 'force' executes without skip",
+    "'run' executes with conservative skip, 'force' executes without "
+    "skip, 'compare' re-executes in an isolated area and compares each "
+    "output with the baseline",
 )
 @click.option(
     "--threads",
@@ -144,12 +154,56 @@ def cli(ctx: click.Context) -> None:
     "Names matching a matrix entry replace that entry; other names "
     "replace {{name}} placeholders.",
 )
+@click.option(
+    "--compare-dir",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=None,
+    help="Directory for a compare run's temporary area (default: the "
+    "system temporary directory).",
+)
+@click.option(
+    "--keep-compare",
+    is_flag=True,
+    help="Keep a compare run's temporary area for inspection.",
+)
+@click.option(
+    "--baseline-root",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=None,
+    help="Directory holding the baseline a compare run compares against "
+    "(default: the paths the workflow itself writes).",
+)
+@click.option(
+    "--compare-sf",
+    type=click.IntRange(min=1),
+    default=10,
+    show_default=True,
+    help="Significant figures used to compare numbers in compare mode.",
+)
+@click.option(
+    "--strict",
+    is_flag=True,
+    help="Compare numbers exactly and package versions as data, for a "
+    "pinned environment.",
+)
+@click.option(
+    "--report",
+    type=click.Path(path_type=Path, dir_okay=False),
+    default=None,
+    help="Write a compare run's result as a JSON report.",
+)
 def run_workflow(
     workflow_file: Path,
     mode: str,
     threads: int,
     log_depth: int,
     raw_params: tuple[str, ...],
+    compare_dir: Path | None,
+    keep_compare: bool,
+    baseline_root: Path | None,
+    compare_sf: int,
+    strict: bool,
+    report: Path | None,
 ) -> None:
     """Execute a CausalIQ workflow file.
 
@@ -167,26 +221,33 @@ def run_workflow(
 
         causaliq-workflow run experiment.yml --param sample_size=1000
     """
+    exit_code = 0
+    check_threads(mode, threads)
     try:
-        from causaliq_workflow.workflow import WorkflowExecutor
-
-        parameters = _parse_cli_parameters(raw_params)
-        executor = WorkflowExecutor(threads=threads)
-        _log_cli_message(log_depth, f"LOADING workflow from: {workflow_file}")
-
-        workflow = _parse_workflow_file(executor, workflow_file, parameters)
-        _validate_workflow(executor, workflow, log_depth, parameters)
-        results = _run_workflow_jobs(
-            executor, workflow, mode, log_depth, parameters
+        exit_code = _run_cli_workflow(
+            workflow_file,
+            mode,
+            threads,
+            log_depth,
+            raw_params,
+            compare_options(
+                mode,
+                baseline_root,
+                compare_dir,
+                compare_sf,
+                strict,
+                keep_compare,
+            ),
+            report,
         )
-        _report_results(results, workflow, mode, log_depth)
-
     except KeyboardInterrupt:
         _log_cli_error("Workflow execution interrupted by user")
         sys.exit(130)
     except ImportError as e:
         _log_cli_error(f"Missing required dependencies: {e}")
         sys.exit(1)
+    if exit_code:
+        sys.exit(exit_code)
 
 
 def _parse_workflow_file(
@@ -294,6 +355,79 @@ def _make_step_logger(log_depth: int) -> StepLogger:
         )
 
     return log_step_execution
+
+
+def _run_cli_workflow(
+    workflow_file: Path,
+    mode: str,
+    threads: int,
+    log_depth: int,
+    raw_params: tuple[str, ...],
+    options: "CompareOptions | None",
+    report: Path | None,
+) -> int:
+    """Parse, run and report one workflow, returning its exit code.
+
+    Args:
+        workflow_file: Workflow file to run.
+        mode: Execution mode requested.
+        threads: Number of matrix jobs one step may run in parallel.
+        log_depth: Maximum workflow nesting depth to report.
+        raw_params: Parameter values supplied on the command line.
+        options: Compare options, or None when the run is not comparing.
+        report: Destination for a compare report, or None.
+
+    Returns:
+        The exit code this run must end with, 0 when it passed.
+    """
+    from causaliq_workflow.workflow import WorkflowExecutor
+
+    parameters = _parse_cli_parameters(raw_params)
+    executor = WorkflowExecutor(threads=threads)
+    if options is not None:
+        executor.open_compare(options)
+    _log_cli_message(log_depth, f"LOADING workflow from: {workflow_file}")
+    try:
+        exit_code = _run_and_report(
+            executor, workflow_file, mode, log_depth, parameters
+        )
+        write_report(executor, report)
+    finally:
+        baseline_code, message = close_session(executor)
+    if message:
+        _log_cli_error(message)
+    return baseline_code or exit_code
+
+
+def _run_and_report(
+    executor: "WorkflowExecutor",
+    workflow_file: Path,
+    mode: str,
+    log_depth: int,
+    parameters: dict[str, Any],
+) -> int:
+    """Parse, validate, run and report, returning the compare exit code.
+
+    Args:
+        executor: Executor running the workflow.
+        workflow_file: Workflow file to run.
+        mode: Execution mode requested.
+        log_depth: Maximum workflow nesting depth to report.
+        parameters: Parameter values supplied on the command line.
+
+    Returns:
+        The exit code this run must end with, 0 when it passed.
+    """
+    workflow = _parse_workflow_file(executor, workflow_file, parameters)
+    _validate_workflow(executor, workflow, log_depth, parameters)
+    results = _run_workflow_jobs(
+        executor, workflow, mode, log_depth, parameters
+    )
+    _report_results(results, workflow, mode, log_depth)
+    exit_code, summary = summarise(executor)
+    if summary:
+        _log_cli_message(log_depth, summary)
+    return exit_code
 
 
 # ============================================================================

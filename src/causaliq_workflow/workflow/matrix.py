@@ -537,7 +537,9 @@ class MatrixMixin(WorkflowExecutorBase):
         """
         from causaliq_core import ActionPattern
 
-        step_inputs = self._resolved_step_inputs(step, variables)
+        step_inputs = self._compare_inputs(
+            self._resolved_step_inputs(step, variables)
+        )
         if not _has_cache_output({"with": step_inputs}):
             return {}
         if self._get_step_action_pattern(step) != ActionPattern.MAP:

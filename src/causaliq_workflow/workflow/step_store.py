@@ -9,6 +9,8 @@ from contextlib import contextmanager
 from threading import Lock
 from typing import TYPE_CHECKING, Any, Iterator
 
+from causaliq_workflow.action_metadata import split_action_metadata
+from causaliq_workflow.compare.report import OutputComparison
 from causaliq_workflow.reporting import format_elapsed
 from causaliq_workflow.workflow._base import WorkflowExecutorBase
 from causaliq_workflow.workflow.job_state import _JobState
@@ -135,10 +137,43 @@ def _completion_status(state: _JobState, step_result: dict[str, Any]) -> str:
     """Return the reported status of a finished step."""
     status = step_result.get("status", "unknown")
     if status == "success":
-        return "FORCED" if state.context.mode == "force" else "EXECUTED"
+        return _success_status(state, step_result)
     if status == "skipped":
         return "SKIPPED"
-    return "FAILED"
+    return _failed_status(step_result)
+
+
+def _success_status(state: _JobState, step_result: dict[str, Any]) -> str:
+    """Return the status a successful step reports for its mode."""
+    comparison = step_result.get("comparison")
+    if isinstance(comparison, OutputComparison):
+        return comparison.verdict.name
+    return "FORCED" if state.context.mode == "force" else "EXECUTED"
+
+
+def _failed_status(step_result: dict[str, Any]) -> str:
+    """Return the status of a failed step, naming its verdict when it has one.
+
+    A compare run records a verdict for a failed step too: the failure is a
+    cache entry that compare reads like any other. When that verdict matched
+    the baseline the step carries no evidence of a regression — the action
+    could not process its input on either run — so the verdict is reported
+    with the action's own status as a marker. A failed step with no verdict
+    was never compared, and still says so.
+    """
+    comparison = step_result.get("comparison")
+    if not isinstance(comparison, OutputComparison):
+        return "FAILED"
+    return f"{comparison.verdict.name} ({_recorded_status(step_result)})"
+
+
+def _recorded_status(step_result: dict[str, Any]) -> str:
+    """Return the status the action recorded, or the step's own status."""
+    _, result, _ = split_action_metadata(step_result.get("_action_metadata"))
+    recorded = result.get("status")
+    if isinstance(recorded, str) and recorded:
+        return recorded
+    return str(step_result.get("status", "unknown"))
 
 
 @contextmanager

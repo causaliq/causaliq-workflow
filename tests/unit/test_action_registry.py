@@ -328,3 +328,35 @@ def test_execute_action_status_tuple_precedence():
     assert result["algorithm"] == "hc"
     assert result["_action_metadata"]["status"] == "learnt-ok"
     assert result["_action_metadata"]["algorithm"] == "hc"
+
+
+# A volatile block stays in the metadata and out of the flattened result.
+def test_execute_action_keeps_volatile_out_of_result():
+    from causaliq_core import CausalIQActionProvider
+
+    from causaliq_workflow.registry import WorkflowContext
+
+    class VolatileAction(CausalIQActionProvider):
+        name = "volatile-action"
+        supported_actions = {"measure"}
+
+        def _execute(self, action, parameters, mode, context, logger):
+            metadata = {
+                "parameters": {},
+                "result": {"status": "ok"},
+                "volatile": {"timestamp": "2026-12-09T10:00:00+00:00"},
+            }
+            return ("success", metadata, [])
+
+    registry = ActionRegistry()
+    registry._actions["volatile_action"] = VolatileAction
+
+    context = WorkflowContext(mode="run", matrix={})
+    result = registry.execute_action(
+        "volatile_action", {"action": "measure"}, context
+    )
+
+    assert "timestamp" not in result
+    assert result["_action_metadata"]["volatile"] == {
+        "timestamp": "2026-12-09T10:00:00+00:00"
+    }

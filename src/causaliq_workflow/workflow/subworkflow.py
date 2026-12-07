@@ -359,10 +359,24 @@ def _step_summary(step: dict[str, Any]) -> dict[str, Any]:
     """Return the reporting fields of a child step result.
 
     A nested call step keeps its ``workflow`` marker and its own
-    ``steps`` so run totals can be counted through every call depth.
+    ``steps`` so run totals can be counted through every call depth. The
+    verdict travels as its name, because the summary is the only record a
+    parent has of what the child did: without it a tally cannot tell a
+    matched step from an executed one, and counts a matched error as a
+    failure.
     """
     fields = ("status", "reason", "errors", "workflow", "steps")
-    return {key: step[key] for key in fields if key in step}
+    summary = {key: step[key] for key in fields if key in step}
+    name = _step_verdict_name(step)
+    if name is not None:
+        summary["verdict"] = name
+    return summary
+
+
+def _step_verdict_name(step: dict[str, Any]) -> str | None:
+    """Return the verdict name a child step recorded, if any."""
+    comparison = step.get("comparison")
+    return comparison.verdict.name if comparison is not None else None
 
 
 def _call_errors(steps: list[dict[str, Any]]) -> list[str]:

@@ -151,6 +151,22 @@ def test_report_results_failed_with_errors(
     assert "Reference graph not found" in captured.out
 
 
+# A matched error is named in the tally and is not an ERRORS entry.
+def test_report_results_matched_error(
+    capsys: "pytest.CaptureFixture",
+) -> None:
+    from causaliq_workflow.cli import _report_results
+
+    results = [
+        {"steps": {"step1": {"status": "error", "verdict": "IDENTICAL"}}}
+    ]
+    _report_results(results, {}, "compare", 2)
+
+    captured = capsys.readouterr()
+    assert "1 identical (1 recording an error)" in captured.out
+    assert "ERRORS:" not in captured.out
+
+
 # Test log_step_execution callback with matrix values.
 def test_log_step_execution_with_matrix_values(
     capsys: "pytest.CaptureFixture",

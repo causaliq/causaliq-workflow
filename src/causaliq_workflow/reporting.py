@@ -21,6 +21,15 @@ MAX_REPORTED_ERRORS = 10
 
 _FAILURE_STATUSES = ("error", "failed")
 
+_COMPARE_VERDICT_FIELDS = {
+    "IDENTICAL": "identical",
+    "DIFFERENT": "different",
+    "NOT_COMPARABLE": "not_comparable",
+    "NO_BASELINE": "no_baseline",
+    "EXOGENOUS": "exogenous",
+}
+"""Step counts that each compare verdict feeds."""
+
 
 class StepLogger(Protocol):
     """Callback receiving one workflow step log event.
@@ -54,7 +63,12 @@ class StepLogger(Protocol):
 
 @dataclass
 class StepCounts:
-    """Aggregated step status counts for a workflow run."""
+    """Aggregated step status counts for a workflow run.
+
+    ``identical_errors`` is a subset of ``identical`` rather than another
+    total: it counts the matched outputs whose action recorded an error on
+    both runs, so a tally can name them without calling them failures.
+    """
 
     executed: int = 0
     skipped: int = 0
@@ -62,6 +76,12 @@ class StepCounts:
     would_execute: int = 0
     would_skip: int = 0
     failed: int = 0
+    identical: int = 0
+    identical_errors: int = 0
+    different: int = 0
+    not_comparable: int = 0
+    no_baseline: int = 0
+    exogenous: int = 0
     new_entries: int = 0
     errors: list[str] = field(default_factory=list)
 
@@ -75,6 +95,11 @@ class StepCounts:
             + self.would_execute
             + self.would_skip
             + self.failed
+            + self.identical
+            + self.different
+            + self.not_comparable
+            + self.no_baseline
+            + self.exogenous
         )
 
 
@@ -128,12 +153,25 @@ def format_summary(counts: StepCounts, mode: str) -> str:
     if mode == "dry-run":
         _append_if_positive(parts, counts.would_execute, "would execute")
         _append_if_positive(parts, counts.would_skip, "would skip")
+    elif mode == "compare":
+        _append_compare_summary(parts, counts)
     else:
         _append_if_positive(parts, counts.executed, "executed")
         _append_if_positive(parts, counts.skipped, "skipped")
         _append_if_positive(parts, counts.forced, "forced")
     _append_if_positive(parts, counts.failed, "failed")
     return ", ".join(parts) if parts else "0 steps"
+
+
+def _append_compare_summary(parts: list[str], counts: StepCounts) -> None:
+    """Append the verdict counts of a compare run."""
+    _append_if_positive(parts, counts.identical, _identical_label(counts))
+    _append_if_positive(parts, counts.different, "different")
+    _append_if_positive(parts, counts.not_comparable, "not comparable")
+    _append_if_positive(parts, counts.no_baseline, "without a baseline")
+    _append_if_positive(parts, counts.exogenous, "exogenous")
+    _append_if_positive(parts, counts.skipped, "skipped")
+    _append_if_positive(parts, counts.executed, "executed")
 
 
 def format_detail(counts: StepCounts) -> str:
@@ -222,28 +260,82 @@ def _count_by_status(
     """Fold one action step's status into the aggregate counts."""
     status = step_result.get("status", "unknown")
     if status == "success":
-        _count_success(counts, mode)
+        _count_success(counts, mode, step_result)
         return
-    if status == "skipped":
-        counts.skipped += 1
+    if _count_preview(counts, status):
         return
-    if status == "would_execute":
-        _count_would_execute(counts)
-        return
-    if status == "would_skip":
-        counts.would_skip += 1
+    if mode == "compare" and _verdict_name(step_result):
+        _count_verdict(counts, step_result, recorded_error=True)
         return
     if status in _FAILURE_STATUSES:
         _count_failure(counts, step_name, step_result, matrix_values)
 
 
-def _count_success(counts: StepCounts, mode: str) -> None:
+def _count_preview(counts: StepCounts, status: str) -> bool:
+    """Fold a skipped or dry-run step, returning whether it was one.
+
+    A step that never ran has no verdict to count, so these statuses are
+    reported as they are in every mode.
+    """
+    if status == "skipped":
+        counts.skipped += 1
+        return True
+    if status == "would_execute":
+        _count_would_execute(counts)
+        return True
+    if status == "would_skip":
+        counts.would_skip += 1
+        return True
+    return False
+
+
+def _count_success(
+    counts: StepCounts,
+    mode: str,
+    step_result: dict[str, Any],
+) -> None:
     """Fold a successful step result into the counts."""
+    if mode == "compare":
+        _count_verdict(counts, step_result, recorded_error=False)
+        return
     if mode == "force":
         counts.forced += 1
     else:
         counts.executed += 1
     counts.new_entries += 1
+
+
+def _count_verdict(
+    counts: StepCounts,
+    step_result: dict[str, Any],
+    recorded_error: bool,
+) -> None:
+    """Fold a compared step into the counts, by its verdict.
+
+    A step whose action recorded an error still has a verdict, because the
+    failure is a cache entry that compare reads like any other. Counting it
+    by that verdict, and naming a matched one, is what stops a reproduced
+    error from reading as a failure of this run.
+    """
+    name = _verdict_name(step_result) or "EXECUTED"
+    field_name = _COMPARE_VERDICT_FIELDS.get(name, "executed")
+    setattr(counts, field_name, getattr(counts, field_name) + 1)
+    if recorded_error and field_name == "identical":
+        counts.identical_errors += 1
+
+
+def _verdict_name(step_result: dict[str, Any]) -> str | None:
+    """Return the verdict a step recorded, if it recorded one.
+
+    A run's own step result carries the comparison object; a called
+    workflow's steps are summarised by value, so the verdict travels as its
+    name. Reading both keeps a tally correct at every call depth.
+    """
+    comparison = step_result.get("comparison")
+    if comparison is not None:
+        return str(comparison.verdict.name)
+    recorded = step_result.get("verdict")
+    return recorded if isinstance(recorded, str) else None
 
 
 def _count_would_execute(counts: StepCounts) -> None:
@@ -267,6 +359,18 @@ def _count_failure(
     matrix_part = format_matrix_values(matrix_values)
     for message in messages:
         counts.errors.append(f"  {step_name}{matrix_part}: {message}")
+
+
+def _identical_label(counts: StepCounts) -> str:
+    """Return the label for matched outputs, naming recorded errors.
+
+    A step whose action recorded an error can still match the baseline: the
+    action could not process its input on either run. Naming that count
+    keeps the tally complete without calling a matched output a failure.
+    """
+    if counts.identical_errors <= 0:
+        return "identical"
+    return f"identical ({counts.identical_errors} recording an error)"
 
 
 def _append_if_positive(parts: list[str], count: int, label: str) -> None:

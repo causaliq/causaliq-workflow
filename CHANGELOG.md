@@ -10,6 +10,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SVG charts are compared** - an `.svg` output is no longer compared as
+  plain text, which reported the creation time and a per-render identifier
+  as differences on every run. The comparison removes the date and the
+  library version, renumbers the generated identifiers, compares the
+  visible labels as text and the rest of the drawing as a digest. A PNG or
+  PDF chart stays **not comparable**, because no normalisation makes it
+  stable
+- **Volatile metadata** - an action can return a `volatile` block holding
+  values about how the execution went rather than what it produced: an
+  action-measured clock, a run identifier, a resource figure. The
+  framework stores it as the fifth block of the version 2 envelope, so a
+  timestamp no longer has to live in `result`, and compare mode ignores
+  the block. A `result` key is ignored when **either** entry's `volatile`
+  block names it, so an action can move a clock out of `result` without
+  invalidating a baseline captured before the move. The rule is
+  symmetric, and `(unclassified field)` still marks a `result` key nobody
+  has classified. `VOLATILE_KEYS` remains as the bridge until every
+  action declares its own measurements
+- **Compare mode** - `cqflow run --mode=compare` re-executes a workflow in
+  an isolated temporary area and compares each declared output with the
+  baseline an earlier `run` left behind. Cache entries are compared by
+  decoding them (GraphML graphs edge by edge, with numeric tolerance),
+  tables and text by value and line, and directories file by file.
+  Recorded timings, the execution environment and (unless `--strict`)
+  package versions are ignored. The baseline is copied before it is
+  opened and its digest re-checked afterwards, so a compare run cannot
+  modify it. A difference exits `3`; an output that cannot be compared
+  (an image, or a trace) is reported without failing the run.
+  `--baseline-root`, `--compare-dir`, `--keep-compare`, `--compare-sf`
+  and `--report` control the run, and `--threads>1` is refused until the
+  random stream is thread-independent
 - **Parallel job execution** - `cqflow run --threads N` (or
   `CAUSALIQ_THREADS`) shares the matrix jobs of one workflow step between
   N workers, dispatched round-robin, and reports results in matrix order
@@ -33,6 +64,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`split_action_metadata` returns three blocks** - the shared splitter
+  now returns `(parameters, result, volatile)` so an action can declare
+  its own measurements. The registry still flattens only `result` into a
+  step result, so a volatile value never becomes a step output or a log
+  field.
+- **`causaliq-core>=0.9.0.dev2`** - the new floor carries the `volatile`
+  block in the metadata envelope (`build_metadata(volatile=...)`,
+  `MetadataParts.volatile`, and normalisation that keeps the block).
 - **Step-major execution** - every matrix job now finishes a step before
   the next step starts, instead of one job running every step before the
   next job starts. A step that writes no cache (a plot or a summary)
@@ -45,6 +84,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A baseline outside the anchor no longer escapes the compare area** -
+  the copy of a baseline artefact was named by the relative path between
+  the baseline and the workflow's anchor. For a baseline under a different
+  tree that is a path of `..` segments, so the copy resolved outside the
+  temporary root: a write outside the isolated area on every platform, and
+  a `PermissionError` on macOS, which is how CI found it. Such a baseline
+  is now copied under `_baseline/_external/<digest>/`. The isolated form
+  of an external path also normalises back to the spelling the workflow
+  used, so an absolute `output` still compares as the same file in both
+  runs rather than differing by its mirror
+- **A matched error is no longer reported as a failure** - an action that
+  cannot process its input records an error as a cache entry, and compare
+  reads that entry like any other, so a run that reproduced the baseline's
+  error already had a verdict of `identical` while the step line, the
+  tally and the `ERRORS:` list called the same step failed. A failed step
+  whose verdict matched is now logged as `IDENTICAL (input_error)` —
+  verdict first, the action's own status as a marker — counted under
+  `identical` and named in the tally as
+  `1467 identical (72 recording an error)`, and left out of `ERRORS:`.
+  A failed step with no verdict was never compared and is still reported
+  as failed, and a changed error is still a difference. The verdict also
+  travels through a workflow call's step summaries, so a tally no longer
+  reports matched steps as `executed`
+- **A null parameter no longer differs from an absent one** - the envelope
+  contract says a parameter that does not apply is absent, never `null`.
+  An action that starts recording an optional parameter writes `null` where
+  entries archived before it have no key, and compare reported that as a
+  difference in `parameters` (the first case was `evaluate_graph`'s
+  `context`). Compare now drops null parameters before comparing, at any
+  depth of the block. A parameter that gains or loses a *value* is still
+  reported, and `result` is untouched: a null result field is a value
+  known to be empty
+- **A skipped step in compare mode is no longer "no baseline"** - an action
+  that reports `skipped` (its own source held no data for that cell) writes
+  no entry, and compare recorded its declared output as "no baseline"
+  whenever the baseline cache held no entry for that key either. So the
+  step logged `SKIPPED` while the summary and the JSON report called the
+  same output "without a baseline". Such an output is now reported as
+  `skipped`. A skipped step whose baseline *does* hold the entry is
+  reported as different, because the run has stopped producing an output
+  it used to produce
+- **A compare run no longer touches its baselines** - the validation pass
+  now reads the isolated copy of a step's `input` cache, as every other
+  reader already did. Opening a cache initialises its schema and moves it
+  into write-ahead logging, so the old path created and removed SQLite's
+  `-wal` and `-shm` files beside a baseline the run must leave alone
+- **A compare run that compared nothing now fails** - when no output had a
+  baseline the run reported every output as "no baseline" and then exited
+  `0`, so a forgotten `--mode=run` looked like reproducibility. It now
+  exits `1` with the reason, and the JSON report records
+  `"compared_nothing": true`. A run with some baselines and some gaps is
+  still not refused: a partial stage is a normal way to compare
 - **Step log timestamps** - each line now carries the local time at which it
   was produced, so the `RUNNING` and `EXECUTED` lines of a parallel job show
   when the action really started and stopped, instead of both showing the

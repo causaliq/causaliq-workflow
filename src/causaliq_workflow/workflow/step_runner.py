@@ -38,6 +38,7 @@ class StepRunnerMixin(WorkflowExecutorBase):
         resolved_inputs = self._resolve_template_variables(
             step.get("with", {}), state.variables
         )
+        resolved_inputs = self._compare_inputs(resolved_inputs)
         if self._skip_nocache_step(state, step, step_name, resolved_inputs):
             return False
         if self._skip_cached_output(state, step_name, resolved_inputs):
@@ -170,8 +171,10 @@ class StepRunnerMixin(WorkflowExecutorBase):
         "-" for terminal) are handled directly by the action.
         """
         output_path = resolved_inputs.pop("output", None)
+        declared_output = output_path
         has_output = _has_output(output_path)
         is_cache_output = _is_cache_output(output_path)
+        output_path = self._compare_output(output_path)
 
         if state.context.mode == "dry-run":
             self._dry_run_create_step(
@@ -190,8 +193,21 @@ class StepRunnerMixin(WorkflowExecutorBase):
         if has_output and not is_cache_output:
             resolved_inputs["output"] = output_path
 
+        return self._store_created_step(
+            state, step_name, action_name, resolved_inputs, declared_output
+        )
+
+    def _store_created_step(
+        self,
+        state: _JobState,
+        step_name: str,
+        action_name: str,
+        resolved_inputs: dict[str, Any],
+        declared_output: Any,
+    ) -> bool:
+        """Run the action, store its result and record the step's outputs."""
         step_result = self._execute_and_store(
-            state, step_name, action_name, resolved_inputs
+            state, step_name, action_name, resolved_inputs, declared_output
         )
         state.step_results[step_name] = step_result
         _record_step_outputs(state, step_name, step_result)
@@ -232,6 +248,7 @@ class StepRunnerMixin(WorkflowExecutorBase):
         should_cache = is_cache_output and state.context.mode in (
             "run",
             "force",
+            "compare",
         )
         if not should_cache:
             return False
@@ -265,6 +282,7 @@ class StepRunnerMixin(WorkflowExecutorBase):
         step_name: str,
         action_name: str,
         resolved_inputs: dict[str, Any],
+        declared_output: Any = None,
     ) -> dict[str, Any]:
         """Execute the action, then store, check and log its result."""
         try:
@@ -285,6 +303,7 @@ class StepRunnerMixin(WorkflowExecutorBase):
             _raise_unstored_objects(
                 state, step_name, resolved_inputs, step_result
             )
+            self._compare_output_step(state, step_result, declared_output)
             self._log_step_completion(
                 state, step_name, resolved_inputs, step_result, provenance
             )
@@ -293,6 +312,38 @@ class StepRunnerMixin(WorkflowExecutorBase):
             if state.context.cache is not None:
                 state.context.cache.close()
                 state.context.cache = None
+
+    def _compare_inputs(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        """Return inputs with the paths a compare run reads translated."""
+        session = self._compare
+        if session is None:
+            return inputs
+        resolved: dict[str, Any] = session.read_paths(inputs)
+        return resolved
+
+    def _compare_output(self, output: Any) -> Any:
+        """Return a declared output inside the compare run, if comparing."""
+        session = self._compare
+        if session is None or not _has_output(output):
+            return output
+        return session.write_path(str(output))
+
+    def _compare_output_step(
+        self,
+        state: _JobState,
+        step_result: dict[str, Any],
+        declared_output: Any,
+    ) -> None:
+        """Compare a finished step's output and attach the verdict."""
+        session = self._compare
+        if session is None or not _has_output(declared_output):
+            return
+        comparison = session.compare_output(
+            str(declared_output),
+            state.context.matrix_values,
+            skipped=step_result.get("status") == "skipped",
+        )
+        step_result["comparison"] = comparison
 
 
 def _has_output(output_path: Any) -> bool:

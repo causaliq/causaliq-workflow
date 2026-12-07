@@ -809,3 +809,22 @@ def test_summarise_call_keeps_nested_call_steps(tmp_path: Path) -> None:
         {"name": "Grandchild", "status": "skipped"}
     ]
     assert summary["steps"][0]["matrix_values"] == {"network": "asia"}
+
+
+# A call summary carries a child step's verdict by name.
+def test_summarise_call_keeps_a_child_verdict(tmp_path: Path) -> None:
+    from causaliq_workflow.compare.report import OutputComparison, Verdict
+
+    comparison = OutputComparison("results/x.db", "cache", Verdict.IDENTICAL)
+    results = [
+        {
+            "job": {},
+            "steps": {
+                "inner": {"status": "success", "comparison": comparison}
+            },
+        }
+    ]
+
+    summary = _summarise_call(tmp_path / "child.yml", results, "compare", {})
+
+    assert summary["steps"][0]["verdict"] == "IDENTICAL"
