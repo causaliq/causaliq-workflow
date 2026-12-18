@@ -9,7 +9,11 @@ block become parameters of the called workflow; see
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from causaliq_workflow.reporting import count_results, format_counts
+from causaliq_workflow.reporting import (
+    count_results,
+    format_counts,
+    step_error_messages,
+)
 from causaliq_workflow.schema import (
     WorkflowValidationError,
     load_workflow_file,
@@ -365,7 +369,7 @@ def _step_summary(step: dict[str, Any]) -> dict[str, Any]:
     matched step from an executed one, and counts a matched error as a
     failure.
     """
-    fields = ("status", "reason", "errors", "workflow", "steps")
+    fields = ("status", "error", "reason", "errors", "workflow", "steps")
     summary = {key: step[key] for key in fields if key in step}
     name = _step_verdict_name(step)
     if name is not None:
@@ -382,10 +386,24 @@ def _step_verdict_name(step: dict[str, Any]) -> str | None:
 def _call_errors(steps: list[dict[str, Any]]) -> list[str]:
     """Return failure messages from child step results."""
     return [
-        f"{step.get('name')}: {step.get('reason', 'failed')}"
+        f"{step.get('name')}: {_step_error_detail(step)}"
         for step in steps
         if step.get("status") in _FAILURE_STATUSES
     ]
+
+
+def _step_error_detail(step: dict[str, Any]) -> str:
+    """Return the specific error a failed child step recorded.
+
+    A recorded reason names the failure first, preserving the summary's
+    existing wording; otherwise the action's own error message is used,
+    falling back to the generic failure marker.
+    """
+    reason = step.get("reason")
+    if isinstance(reason, str) and reason:
+        return reason
+    messages = step_error_messages(step)
+    return "; ".join(messages) if messages else "failed"
 
 
 def _dry_run_status(steps: list[dict[str, Any]]) -> str:

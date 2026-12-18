@@ -13,6 +13,7 @@ from causaliq_workflow.reporting import (
     format_matrix_values,
     format_summary,
     limit_errors,
+    step_error_messages,
 )
 
 
@@ -180,3 +181,67 @@ def test_limit_errors_respects_custom_limit(limit: int) -> None:
 
     assert len(limited) == limit + 1
     assert limited[-1] == "  ... and 2 more errors"
+
+
+# A failed step reports the action's specific error in the summary.
+def test_count_results_reports_action_error() -> None:
+    results = [
+        {
+            "job": {"network": "asia"},
+            "steps": {"Learn": {"status": "error", "error": "bad data"}},
+        }
+    ]
+
+    counts = count_results(results, "run")
+
+    assert counts.errors == ["  Learn [network=asia]: bad data"]
+
+
+# The specific error is read from the action metadata when omitted.
+def test_step_error_messages_reads_action_metadata() -> None:
+    step = {
+        "status": "error",
+        "_action_metadata": {
+            "parameters": {},
+            "result": {"status": "input_error", "error": "bad data"},
+        },
+    }
+
+    assert step_error_messages(step) == ["bad data"]
+
+
+# Multi-line errors are flattened to a single log line.
+def test_step_error_messages_flattens_whitespace() -> None:
+    step = {"status": "error", "error": "line one\nCalls: a\n  halted"}
+
+    assert step_error_messages(step) == ["line one Calls: a halted"]
+
+
+# An errors list is preferred over the single error field.
+def test_step_error_messages_prefers_errors_list() -> None:
+    step = {
+        "status": "error",
+        "error": "ignored",
+        "errors": ["first\nline", None, "second"],
+    }
+
+    assert step_error_messages(step) == ["first line", "second"]
+
+
+# An empty errors list falls back to the single error field.
+def test_step_error_messages_ignores_empty_errors_list() -> None:
+    step = {"status": "error", "errors": [], "error": "bad data"}
+
+    assert step_error_messages(step) == ["bad data"]
+
+
+# A recorded reason is used when no error field is present.
+def test_step_error_messages_falls_back_to_reason() -> None:
+    step = {"status": "failed", "reason": "boom"}
+
+    assert step_error_messages(step) == ["boom"]
+
+
+# A step with no recorded error yields no messages.
+def test_step_error_messages_without_an_error() -> None:
+    assert step_error_messages({"status": "failed"}) == []

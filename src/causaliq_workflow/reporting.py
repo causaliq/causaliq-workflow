@@ -13,6 +13,8 @@ dictionaries produced by :mod:`causaliq_workflow.workflow.execution`.
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
+from causaliq_workflow.action_metadata import split_action_metadata
+
 if TYPE_CHECKING:  # pragma: no cover
     from datetime import datetime
 
@@ -123,6 +125,59 @@ def format_elapsed(seconds: float) -> str:
         Duration with one decimal place and a unit suffix.
     """
     return f"{seconds:.1f}s"
+
+
+def step_error_messages(step_result: dict[str, Any]) -> list[str]:
+    """Return the specific error messages a step result recorded.
+
+    The registry flattens an action's result block onto the step result,
+    so the error is normally read there. A step that only carries the
+    original action metadata still reports it, because the metadata's
+    result block is consulted as a fallback. Messages are flattened to a
+    single line so a multi-line error cannot break the log format.
+
+    Args:
+        step_result: Step result dictionary recorded by the executor.
+
+    Returns:
+        Error messages, empty when the step recorded no error detail.
+    """
+    for block in _error_blocks(step_result):
+        messages = _block_error_messages(block)
+        if messages:
+            return messages
+    return []
+
+
+def _error_blocks(step_result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the mappings that may hold an action error, in order."""
+    blocks = [step_result]
+    _, result, _ = split_action_metadata(step_result.get("_action_metadata"))
+    if result:
+        blocks.append(result)
+    return blocks
+
+
+def _block_error_messages(block: dict[str, Any]) -> list[str]:
+    """Return the error messages recorded in one mapping, flattened."""
+    errors = block.get("errors")
+    if isinstance(errors, list):
+        messages = [_single_line(item) for item in errors]
+        messages = [message for message in messages if message]
+        if messages:
+            return messages
+    for key in ("error", "reason"):
+        value = block.get(key)
+        if isinstance(value, str) and value.strip():
+            return [_single_line(value)]
+    return []
+
+
+def _single_line(value: Any) -> str:
+    """Return a message with all whitespace collapsed to single spaces."""
+    if value is None:
+        return ""
+    return " ".join(str(value).split())
 
 
 def count_results(results: list[dict[str, Any]], mode: str) -> StepCounts:
@@ -352,10 +407,7 @@ def _count_failure(
 ) -> None:
     """Fold a failed step result and its messages into the counts."""
     counts.failed += 1
-    if step_result.get("errors"):
-        messages = step_result["errors"]
-    else:
-        messages = [step_result.get("reason") or "failed"]
+    messages = step_error_messages(step_result) or ["failed"]
     matrix_part = format_matrix_values(matrix_values)
     for message in messages:
         counts.errors.append(f"  {step_name}{matrix_part}: {message}")

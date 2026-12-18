@@ -383,3 +383,29 @@ def test_execute_workflow_records_version_two_envelope(
         assert metadata["result"]["node_count"] == 5
         assert metadata["volatile"] == {}
         assert metadata["history"] == {}
+
+
+# A failed step's log detail carries the action's recorded error.
+def test_execute_workflow_logs_failed_step_error(
+    executor: WorkflowExecutor, tmp_path: Path
+) -> None:
+    metadata = {"status": "input_error", "error": "line one\nCalls: hc"}
+    executor.action_registry._actions["mock_error_detail"] = _error_action(
+        "mock-error-detail", metadata
+    )
+    details: list[str] = []
+
+    def step_logger(
+        action_method: str,
+        step_name: str,
+        status: str,
+        matrix_values: dict[str, Any],
+        **kwargs: Any,
+    ) -> None:
+        if status == "FAILED":
+            details.append(str(kwargs.get("detail", "")))
+
+    workflow = _error_workflow("mock_error_detail", tmp_path / "out.db")
+    executor.execute_workflow(workflow, mode="run", step_logger=step_logger)
+
+    assert details[0].endswith(": line one Calls: hc")

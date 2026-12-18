@@ -11,7 +11,10 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 from causaliq_workflow.action_metadata import split_action_metadata
 from causaliq_workflow.compare.report import OutputComparison
-from causaliq_workflow.reporting import format_elapsed
+from causaliq_workflow.reporting import (
+    format_elapsed,
+    step_error_messages,
+)
 from causaliq_workflow.workflow._base import WorkflowExecutorBase
 from causaliq_workflow.workflow.job_state import _JobState
 from causaliq_workflow.workflow.parallel import cache_write_lock
@@ -129,8 +132,22 @@ class StepStoreMixin(WorkflowExecutorBase):
             _completion_status(state, step_result),
             state.context.matrix_values,
             depth=state.depth,
-            detail=format_elapsed(float(provenance["elapsed"])),
+            detail=_completion_detail(provenance, step_result),
         )
+
+
+def _completion_detail(
+    provenance: dict[str, Any],
+    step_result: dict[str, Any],
+) -> str:
+    """Return the elapsed time, plus an error for a failed step."""
+    elapsed = format_elapsed(float(provenance["elapsed"]))
+    if step_result.get("status") not in ("error", "failed"):
+        return elapsed
+    errors = step_error_messages(step_result)
+    if not errors:
+        return elapsed
+    return f"{elapsed}: {'; '.join(errors)}"
 
 
 def _completion_status(state: _JobState, step_result: dict[str, Any]) -> str:
